@@ -12,6 +12,7 @@ import {
   Animated,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import BackgroundVideo from "@/components/BackgroundVideo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -235,6 +236,7 @@ export default function HomeScreen() {
   const [dualData, setDualData] = useState<any>(null);
   const [festivals, setFestivals] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const insets = useSafeAreaInsets();
 
   const loadData = useCallback(() => {
@@ -272,26 +274,26 @@ export default function HomeScreen() {
 
   if (loading || !dualData) {
     return (
-      <LinearGradient
-        colors={[Colors.maroon, "#5A0000", Colors.maroon]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[s.loadingScreen, { paddingTop: topPad }]}
-      >
+      <View style={[s.loadingScreen, { paddingTop: topPad }]}>
+        <BackgroundVideo isMuted={true} />
+        <View style={[StyleSheet.absoluteFill, s.videoDimmer]} pointerEvents="none" />
         <View style={s.loadingOrnament}>
           <MaterialCommunityIcons name="weather-sunset-up" size={48} color={Colors.gold} />
         </View>
         <ActivityIndicator size="large" color={Colors.gold} style={{ marginTop: 20 }} />
         <Text style={s.loadingText}>పంచాంగం లెక్కిస్తోంది</Text>
         <Text style={s.loadingSubText}>Computing Panchangam…</Text>
-      </LinearGradient>
+      </View>
     );
   }
 
   return (
     <View style={s.screen}>
+      <BackgroundVideo isMuted={isMuted} />
+      <View style={[StyleSheet.absoluteFill, s.videoDimmer]} pointerEvents="none" />
+
       <LinearGradient
-        colors={[Colors.maroon, "#5A0000", Colors.maroon]}
+        colors={["rgba(128,0,0,0.88)", "rgba(90,0,0,0.72)", "rgba(128,0,0,0.88)"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[s.headerBanner, { paddingTop: topPad + 12 }]}
@@ -305,9 +307,25 @@ export default function HomeScreen() {
             <Text style={s.headerTitle}>తెలుగు దర్శిని</Text>
             <Text style={s.headerSubtitle}>Telugu Dharsini</Text>
           </View>
-          <View style={s.headerDateBadge}>
-            <Text style={s.headerDateDay}>{moment().format("DD")}</Text>
-            <Text style={s.headerDateMonth}>{moment().format("MMM")}</Text>
+          <View style={s.headerRightGroup}>
+            <TouchableOpacity
+              style={s.muteBtn}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setIsMuted((m) => !m);
+              }}
+              accessibilityLabel={isMuted ? "Unmute background" : "Mute background"}
+            >
+              <Ionicons
+                name={isMuted ? "volume-mute" : "volume-high"}
+                size={18}
+                color={Colors.gold}
+              />
+            </TouchableOpacity>
+            <View style={s.headerDateBadge}>
+              <Text style={s.headerDateDay}>{moment().format("DD")}</Text>
+              <Text style={s.headerDateMonth}>{moment().format("MMM")}</Text>
+            </View>
           </View>
         </View>
       </LinearGradient>
@@ -363,9 +381,14 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.cream },
   loadingScreen: {
     flex: 1,
+    backgroundColor: Colors.maroon,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
+    overflow: "hidden",
+  },
+  videoDimmer: {
+    backgroundColor: "rgba(0,0,0,0.52)",
   },
   loadingOrnament: {
     width: 90,
@@ -401,6 +424,21 @@ const s = StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
+  },
+  headerRightGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  muteBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(212,175,55,0.5)",
+    justifyContent: "center",
     alignItems: "center",
   },
   headerTitle: {

@@ -64,3 +64,11 @@ A production-grade Telugu Panchangam mobile app built with Expo Router.
 - `expo-device@~8.0.10` — Device detection for notification permissions
 - `@expo-google-fonts/poppins` — Typography
 - `react-native-calendars` — Wall-calendar (Agraharam) view with custom dayComponent
+- `expo-av@16.0.8` — Video playback for looping background video
+
+## Video Background
+- `components/BackgroundVideo.native.tsx` — expo-av Video component, absoluteFill, looping, `isMuted` prop
+- `components/BackgroundVideo.web.tsx` — No-op (returns null; expo-av Audio/Recording doesn't support web)
+- `assets/bg_motion.mp4` — **Replace this placeholder** (9KB black video) with your real cinematic background video
+- A semi-transparent dark overlay (`rgba(0,0,0,0.52)`) ensures all text remains readable over any video
+- Mute toggle button (speaker icon) in the header lets users unmute the ambient audio; defaults to muted

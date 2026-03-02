@@ -283,15 +283,18 @@ const s = StyleSheet.create({
     borderBottomColor: Colors.gold,
   },
   headerTitle: {
-    fontSize: 24,
-    fontFamily: "Poppins_800ExtraBold",
-    color: Colors.gold,
+    fontSize: 32,
+    fontFamily: "Ramabhadra_400Regular",
+    color: "#FFD700",
+    textShadowColor: "rgba(212, 175, 55, 0.85)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 14,
   },
   headerSubtitle: {
     fontSize: 12,
     fontFamily: "Poppins_400Regular",
     color: Colors.goldLight,
-    marginTop: 1,
+    marginTop: 2,
   },
   viewToggle: {
     flexDirection: "row",
@@ -344,19 +347,19 @@ const s = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: Colors.white,
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: Colors.goldPale,
+    backgroundColor: "rgba(255, 251, 230, 0.97)",
+    borderRadius: 22,
+    padding: 18,
+    marginBottom: 16,
+    borderWidth: 1.5,
+    borderColor: Colors.gold,
   },
   cardShadow: {
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.55,
+    shadowRadius: 16,
+    elevation: 22,
   },
 
   goldDivider: {

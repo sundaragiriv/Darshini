@@ -57,12 +57,18 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const fallbackTimer = setTimeout(() => {
+      setLocalObserver((prev) => prev ?? { ...HYDERABAD as Observer, label: "Default (Hyderabad)" });
+      setLoading(false);
+    }, 5000);
+
     (async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status !== "granted") {
           setLocalObserver({ ...HYDERABAD as Observer, label: "Location Unavailable" });
           setLoading(false);
+          clearTimeout(fallbackTimer);
           return;
         }
 
@@ -92,8 +98,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         setLocalObserver({ ...HYDERABAD as Observer, label: "Default (Hyderabad)" });
       } finally {
         setLoading(false);
+        clearTimeout(fallbackTimer);
       }
     })();
+
+    return () => clearTimeout(fallbackTimer);
   }, []);
 
   useEffect(() => {

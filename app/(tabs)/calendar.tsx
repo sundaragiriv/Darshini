@@ -15,6 +15,7 @@ import moment from "moment-timezone";
 import { useUser } from "@/context/UserContext";
 import { getDualPanchangam, getFestivalsForMonth } from "@/lib/PanchangEngine";
 import Colors from "@/constants/colors";
+import PanchangCalendar from "@/PanchangCalendar";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 
@@ -73,6 +74,7 @@ export default function CalendarScreen() {
   const insets = useSafeAreaInsets();
   const now = moment();
 
+  const [viewMode, setViewMode] = useState<"grid" | "wall">("grid");
   const [selectedMonth, setSelectedMonth] = useState(now.month() + 1);
   const [selectedYear, setSelectedYear] = useState(now.year());
   const [monthFestivals, setMonthFestivals] = useState<any[]>([]);
@@ -123,7 +125,24 @@ export default function CalendarScreen() {
     <View style={s.screen}>
       <View style={[s.headerBanner, { paddingTop: topPad + 12 }]}>
         <Text style={s.headerTitle}>పంచాంగ దర్శిని</Text>
-        <Text style={s.headerSubtitle}>Calendar View</Text>
+        <View style={s.viewToggle}>
+          <TouchableOpacity
+            style={[s.viewToggleBtn, viewMode === "grid" && s.viewToggleBtnActive]}
+            onPress={() => { Haptics.selectionAsync(); setViewMode("grid"); }}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="grid-outline" size={14} color={viewMode === "grid" ? Colors.cream : Colors.gold} />
+            <Text style={[s.viewToggleText, viewMode === "grid" && s.viewToggleTextActive]}>గ్రిడ్</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[s.viewToggleBtn, viewMode === "wall" && s.viewToggleBtnActive]}
+            onPress={() => { Haptics.selectionAsync(); setViewMode("wall"); }}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="calendar-outline" size={14} color={viewMode === "wall" ? Colors.cream : Colors.gold} />
+            <Text style={[s.viewToggleText, viewMode === "wall" && s.viewToggleTextActive]}>అగ్రహారం</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView
@@ -134,6 +153,11 @@ export default function CalendarScreen() {
         ]}
         contentInsetAdjustmentBehavior="automatic"
       >
+        {viewMode === "wall" ? (
+          <PanchangCalendar observer={localObserver} />
+        ) : null}
+
+        {viewMode === "grid" ? (
         <View style={s.monthSelector}>
           <TouchableOpacity onPress={prevMonth} style={s.monthArrow} activeOpacity={0.7}>
             <Ionicons name="chevron-back" size={22} color={Colors.maroon} />
@@ -145,7 +169,9 @@ export default function CalendarScreen() {
             <Ionicons name="chevron-forward" size={22} color={Colors.maroon} />
           </TouchableOpacity>
         </View>
+        ) : null}
 
+        {viewMode === "grid" ? (
         <View style={[s.card, s.cardShadow]}>
           <View style={s.calWeekRow}>
             {WEEK_DAYS_TE.map((d, i) => (
@@ -200,8 +226,9 @@ export default function CalendarScreen() {
             })}
           </View>
         </View>
+        ) : null}
 
-        {selectedDayPanchang && (
+        {selectedDayPanchang && viewMode === "grid" && (
           <View style={[s.card, s.cardShadow]}>
             <View style={s.sectionHeader}>
               <Text style={s.sectionTitle}>
@@ -265,6 +292,35 @@ const s = StyleSheet.create({
     fontFamily: "Poppins_400Regular",
     color: Colors.goldLight,
     marginTop: 1,
+  },
+  viewToggle: {
+    flexDirection: "row",
+    marginTop: 12,
+    backgroundColor: "rgba(0,0,0,0.25)",
+    borderRadius: 8,
+    padding: 3,
+    alignSelf: "flex-start",
+  },
+  viewToggleBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+  },
+  viewToggleBtnActive: {
+    backgroundColor: Colors.maroon,
+    borderWidth: 1,
+    borderColor: Colors.gold,
+  },
+  viewToggleText: {
+    fontSize: 12,
+    fontFamily: "Poppins_600SemiBold",
+    color: Colors.gold,
+  },
+  viewToggleTextActive: {
+    color: Colors.cream,
   },
   scrollBody: { flex: 1 },
   scrollContent: { padding: 16, paddingBottom: 0 },

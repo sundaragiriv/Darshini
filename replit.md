@@ -9,8 +9,8 @@ A production-grade Telugu Panchangam mobile app built with Expo Router.
 - **app/(tabs)/calendar.tsx** — Calendar screen: Month grid, day-level Panchangam, festival list
 - **app/(tabs)/settings.tsx** — Settings: Account/Pro upgrade, location info, notification toggles
 
-### Engine
-- **lib/PanchangEngine.js** — Core Vedic astronomical computation module
+### Engine (Root + lib/ mirror)
+- **PanchangEngine.js** (root) + **lib/PanchangEngine.js** — Core Vedic astronomical computation module
   - Surya Siddhanta + SunCalc sun/moon longitude calculations
   - Tithi, Nakshatra, Yoga, Karana, Vara computation (Udaya Tithi convention)
   - Rahu Kaalam, Yamagandam, Gulika Kaalam (8-part day division)
@@ -18,8 +18,12 @@ A production-grade Telugu Panchangam mobile app built with Expo Router.
   - Dual-observer API (local vs. home/India comparison)
   - Festival calendar 2026
   
-- **lib/NotificationManager.js** — Native notification scheduling
-- **lib/NotificationManager.web.js** — Web stub (notifications not supported on web)
+- **NotificationManager.js** (root) + **lib/NotificationManager.js** — Native notification scheduling
+- **NotificationManager.web.js** (root) + **lib/NotificationManager.web.js** — Web stub
+- **PanchangCalendar.js** (root) — Wall-calendar component using `react-native-calendars`
+  - Dense Agraharam-style layout: date + Tithi (6 chars) + Nakshatra (5 chars) per cell
+  - Shukla paksha cells in light blue, Krishna paksha in cream
+  - Accepts `observer` prop (lat/lng/tz) for location-aware calculations
 
 ### State Management
 - **context/UserContext.tsx** — Global state: isPro, localObserver, homeObserver, notifPrefs
@@ -36,7 +40,9 @@ A production-grade Telugu Panchangam mobile app built with Expo Router.
 - Full 5-limb Panchangam (Tithi, Nakshatra, Yoga, Karana, Vara) at sunrise (Udaya Tithi)
 - Dual-observer mode: Local GPS vs. Home (Hyderabad, India) — Pro feature
 - Inauspicious periods: Rahu Kaalam, Yamagandam, Gulika Kaalam, Varjyam
-- Monthly calendar with festival dots, day selection, Panchangam lookup
+- Monthly calendar with two views: interactive Grid + dense Agraharam wall-calendar (toggle in header)
+  - Grid: touchable day cells with festival dots, tap to see full day Panchangam below
+  - Wall (Agraharam): react-native-calendars with Tithi/time/Nakshatra per cell, Shukla/Krishna color coding
 - Festival calendar with countdown (2026 Telugu festivals)
 - Notification scheduling: daily at sunrise + festival reminders 24h prior
 - Freemium: Free = local only; Pro = dual timezone sync + ad-free
@@ -51,3 +57,4 @@ A production-grade Telugu Panchangam mobile app built with Expo Router.
 - `expo-notifications@~0.32.16` — Local push notifications (native only)
 - `expo-device@~8.0.10` — Device detection for notification permissions
 - `@expo-google-fonts/poppins` — Typography
+- `react-native-calendars` — Wall-calendar (Agraharam) view with custom dayComponent

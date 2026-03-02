@@ -32,13 +32,19 @@ A production-grade Telugu Panchangam mobile app built with Expo Router.
   - Notification initialization
 
 ## Design System
-- **Colors**: Deep Maroon `#800000` · Gold `#D4AF37` · Cream `#FFF8E7`
-- **Typography**: Poppins (400/600/700/800) from @expo-google-fonts/poppins
+- **Colors**: Deep Maroon `#800000` · Gold `#D4AF37/#FFD700` · Cream `#FFF8E7` / parchment `rgba(255,251,230,0.97)`
+- **Typography**:
+  - `Ramabhadra_400Regular` — Display/headers (34pt, gold glow textShadow for title)
+  - `HindGuntur` 400/600/700 — Body Telugu text
+  - `Poppins` 400/600/700/800 — UI labels and badges
+- **GoldCard**: LinearGradient border (`#B8860B→#FFD700→#D4AF37`) wrapping all content cards
+- **Header**: LinearGradient (`#800000 → #5A0000 → #800000`) with animated shimmer overlay (3-second looping pulse)
 - **Tab Navigation**: NativeTabs (iOS 26+ liquid glass) + ClassicTabs fallback with maroon/gold theme
 
 ## Features
 - Full 5-limb Panchangam (Tithi, Nakshatra, Yoga, Karana, Vara) at sunrise (Udaya Tithi)
 - Dual-observer mode: Local GPS vs. Home (Hyderabad, India) — Pro feature
+- **Auspicious times** (ShubhCard): Brahma Muhurtham (sunrise − 96 min), Abhijit Muhurtham (midday slot 7/15), Amrit Kaal
 - Inauspicious periods: Rahu Kaalam, Yamagandam, Gulika Kaalam, Varjyam
 - Monthly calendar with two views: interactive Grid + dense Agraharam wall-calendar (toggle in header)
   - Grid: touchable day cells with festival dots, tap to see full day Panchangam below

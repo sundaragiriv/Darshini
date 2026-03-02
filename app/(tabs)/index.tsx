@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -9,7 +9,9 @@ import {
   RefreshControl,
   Platform,
   Dimensions,
+  Animated,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -30,6 +32,19 @@ function GoldDivider() {
       <Ionicons name="star" size={10} color={Colors.gold} style={{ marginHorizontal: 8 }} />
       <View style={s.goldDividerLine} />
     </View>
+  );
+}
+
+function GoldCard({ children, style }: { children: React.ReactNode; style?: any }) {
+  return (
+    <LinearGradient
+      colors={["#B8860B", "#FFD700", "#D4AF37", "#FFD700", "#B8860B"]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[s.goldCardOuter, style]}
+    >
+      <View style={s.goldCardInner}>{children}</View>
+    </LinearGradient>
   );
 }
 
@@ -55,7 +70,12 @@ function PanchangCard({ dualData }: { dualData: any }) {
   const { local, home } = dualData;
 
   return (
-    <View style={[s.card, s.cardShadow]}>
+    <GoldCard style={s.cardShadow}>
+      <View style={s.cardLabelRow}>
+        <MaterialCommunityIcons name="calendar-star" size={15} color={Colors.maroon} />
+        <Text style={s.cardLabel}>నేటి పంచాంగము</Text>
+        <Text style={s.cardLabelEn}>Neti Panchangamu</Text>
+      </View>
       <View style={s.cardHeader}>
         <View>
           <Text style={s.cardHeaderDay}>{local.panchang.vara.name}</Text>
@@ -111,7 +131,35 @@ function PanchangCard({ dualData }: { dualData: any }) {
           )}
         </View>
       </View>
-    </View>
+    </GoldCard>
+  );
+}
+
+function ShubhCard({ dualData }: { dualData: any }) {
+  if (!dualData) return null;
+  const { local } = dualData;
+  const srMoment = moment(local.panchang.sunrise, "hh:mm A");
+  const ssMoment = moment(local.panchang.sunset, "hh:mm A");
+  const totalMin = ssMoment.diff(srMoment, "minutes");
+  const brahmaMuhu = srMoment.clone().subtract(96, "minutes").format("hh:mm A");
+  const abhijitStart = srMoment.clone().add(Math.floor(totalMin * 7 / 15), "minutes").format("hh:mm A");
+  const abhijitEnd = srMoment.clone().add(Math.ceil(totalMin * 8 / 15), "minutes").format("hh:mm A");
+
+  return (
+    <GoldCard style={s.cardShadow}>
+      <View style={s.sectionHeader}>
+        <View style={s.sectionHeaderRow}>
+          <MaterialCommunityIcons name="white-balance-sunny" size={18} color={Colors.maroon} />
+          <Text style={[s.sectionTitle, { marginLeft: 6 }]}>శుభ సమయములు</Text>
+        </View>
+        <Text style={s.sectionSubtitle}>Subha Samayamulu</Text>
+      </View>
+      <GoldDivider />
+      <DataRow label="బ్రహ్మ ముహూర్తం" value={`${brahmaMuhu} నుండి`} />
+      <DataRow label="అభిజిత్" value={`${abhijitStart} – ${abhijitEnd}`} highlight />
+      <DataRow label="సూర్యోదయం" value={local.panchang.sunrise} />
+      <DataRow label="సూర్యాస్తమయం" value={local.panchang.sunset} />
+    </GoldCard>
   );
 }
 
@@ -120,10 +168,13 @@ function MuhurthamCard({ dualData }: { dualData: any }) {
   const { local } = dualData;
 
   return (
-    <View style={[s.card, s.cardShadow]}>
+    <GoldCard style={s.cardShadow}>
       <View style={s.sectionHeader}>
-        <Text style={s.sectionTitle}>ముహూర్తాలు</Text>
-        <Text style={s.sectionSubtitle}>Inauspicious Periods</Text>
+        <View style={s.sectionHeaderRow}>
+          <MaterialCommunityIcons name="alert-circle-outline" size={18} color={Colors.danger} />
+          <Text style={[s.sectionTitle, { marginLeft: 6 }]}>అశుభ సమయములు</Text>
+        </View>
+        <Text style={s.sectionSubtitle}>Asubha Samayamulu</Text>
       </View>
       <GoldDivider />
       <DataRow
@@ -147,7 +198,7 @@ function MuhurthamCard({ dualData }: { dualData: any }) {
           highlight
         />
       )}
-    </View>
+    </GoldCard>
   );
 }
 
@@ -206,34 +257,60 @@ export default function HomeScreen() {
   }, [loadData]);
 
   const topPad = Platform.OS === "web" ? insets.top + 67 : insets.top;
+  const shimmer = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(shimmer, { toValue: 1, duration: 3000, useNativeDriver: true }),
+        Animated.timing(shimmer, { toValue: 0, duration: 3000, useNativeDriver: true }),
+      ])
+    ).start();
+  }, []);
+
+  const shimmerOpacity = shimmer.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] });
 
   if (loading || !dualData) {
     return (
-      <View style={[s.loadingScreen, { paddingTop: topPad }]}>
+      <LinearGradient
+        colors={[Colors.maroon, "#5A0000", Colors.maroon]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[s.loadingScreen, { paddingTop: topPad }]}
+      >
         <View style={s.loadingOrnament}>
           <MaterialCommunityIcons name="weather-sunset-up" size={48} color={Colors.gold} />
         </View>
         <ActivityIndicator size="large" color={Colors.gold} style={{ marginTop: 20 }} />
         <Text style={s.loadingText}>పంచాంగం లెక్కిస్తోంది</Text>
         <Text style={s.loadingSubText}>Computing Panchangam…</Text>
-      </View>
+      </LinearGradient>
     );
   }
 
   return (
     <View style={s.screen}>
-      <View style={[s.headerBanner, { paddingTop: topPad + 12 }]}>
+      <LinearGradient
+        colors={[Colors.maroon, "#5A0000", Colors.maroon]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[s.headerBanner, { paddingTop: topPad + 12 }]}
+      >
+        <Animated.View
+          style={[s.headerShimmer, { opacity: shimmerOpacity }]}
+          pointerEvents="none"
+        />
         <View style={s.headerRow}>
           <View>
             <Text style={s.headerTitle}>తెలుగు దర్శిని</Text>
-            <Text style={s.headerSubtitle}>Telugu Panchangam</Text>
+            <Text style={s.headerSubtitle}>Telugu Dharsini</Text>
           </View>
           <View style={s.headerDateBadge}>
             <Text style={s.headerDateDay}>{moment().format("DD")}</Text>
             <Text style={s.headerDateMonth}>{moment().format("MMM")}</Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <ScrollView
         style={s.scrollBody}
@@ -252,11 +329,15 @@ export default function HomeScreen() {
         }
       >
         <PanchangCard dualData={dualData} />
+        <ShubhCard dualData={dualData} />
         <MuhurthamCard dualData={dualData} />
 
-        <View style={[s.card, s.cardShadow]}>
+        <GoldCard style={s.cardShadow}>
           <View style={s.sectionHeader}>
-            <Text style={s.sectionTitle}>రాబోయే పండగలు</Text>
+            <View style={s.sectionHeaderRow}>
+              <MaterialCommunityIcons name="star-crescent" size={18} color={Colors.maroon} />
+              <Text style={[s.sectionTitle, { marginLeft: 6 }]}>రాబోయే పండగలు</Text>
+            </View>
             <Text style={s.sectionSubtitle}>Upcoming Festivals</Text>
           </View>
           <GoldDivider />
@@ -270,7 +351,7 @@ export default function HomeScreen() {
               <FestivalRow key={f.date + f.nameEn} fest={f} isLast={idx === festivals.length - 1} />
             ))
           )}
-        </View>
+        </GoldCard>
 
         <View style={{ height: 20 }} />
       </ScrollView>
@@ -282,7 +363,6 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.cream },
   loadingScreen: {
     flex: 1,
-    backgroundColor: Colors.maroon,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
@@ -312,11 +392,11 @@ const s = StyleSheet.create({
   },
 
   headerBanner: {
-    backgroundColor: Colors.maroon,
     paddingBottom: 16,
     paddingHorizontal: 20,
     borderBottomWidth: 2,
     borderBottomColor: Colors.gold,
+    overflow: "hidden",
   },
   headerRow: {
     flexDirection: "row",
@@ -358,6 +438,50 @@ const s = StyleSheet.create({
     fontFamily: "Poppins_600SemiBold",
     color: Colors.goldLight,
     textTransform: "uppercase",
+  },
+  headerShimmer: {
+    position: "absolute",
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: "#FFD700",
+    borderRadius: 0,
+  },
+
+  goldCardOuter: {
+    borderRadius: 24,
+    padding: 2,
+    marginBottom: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.55,
+    shadowRadius: 16,
+    elevation: 22,
+  },
+  goldCardInner: {
+    backgroundColor: "rgba(255, 251, 225, 0.98)",
+    borderRadius: 22,
+    padding: 18,
+  },
+
+  cardLabelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 10,
+  },
+  cardLabel: {
+    fontSize: 15,
+    fontFamily: "Ramabhadra_400Regular",
+    color: Colors.maroon,
+  },
+  cardLabelEn: {
+    fontSize: 11,
+    fontFamily: "Poppins_400Regular",
+    color: Colors.gray,
+    marginLeft: 4,
+  },
+  sectionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
   },
 
   scrollBody: { flex: 1 },

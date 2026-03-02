@@ -82,8 +82,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 1,
   },
   dateNum: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 18,
+    fontFamily: 'Ramabhadra_400Regular',
     color: '#1A0000',
   },
   infoContainer: {
@@ -93,15 +93,17 @@ const styles = StyleSheet.create({
   },
   tithiText: {
     fontSize: 9,
+    fontFamily: 'HindGuntur_700Bold',
     color: '#800000',
-    fontWeight: 'bold',
   },
   timeText: {
     fontSize: 7.5,
+    fontFamily: 'HindGuntur_400Regular',
     color: '#4A0E0E',
   },
   nakText: {
     fontSize: 8.5,
+    fontFamily: 'HindGuntur_600SemiBold',
     color: '#2D0808',
     fontStyle: 'italic',
   },

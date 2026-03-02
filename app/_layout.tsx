@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useFonts, Poppins_400Regular, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { Ramabhadra_400Regular } from "@expo-google-fonts/ramabhadra";
+import { HindGuntur_400Regular, HindGuntur_600SemiBold, HindGuntur_700Bold } from "@expo-google-fonts/hind-guntur";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
 import { UserProvider } from "@/context/UserContext";
@@ -27,6 +28,9 @@ export default function RootLayout() {
     Poppins_700Bold,
     Poppins_800ExtraBold,
     Ramabhadra_400Regular,
+    HindGuntur_400Regular,
+    HindGuntur_600SemiBold,
+    HindGuntur_700Bold,
   });
 
   useEffect(() => {

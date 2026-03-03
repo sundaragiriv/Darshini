@@ -16,21 +16,17 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import moment from "moment-timezone";
 import { useUser } from "@/context/UserContext";
-import {
-  getDualPanchangam,
-  getUpcomingFestivals,
-} from "@/lib/PanchangEngine";
+import { getDualPanchangam, getUpcomingFestivals } from "@/lib/PanchangEngine";
 import Colors from "@/constants/colors";
 
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
+Dimensions.get("window");
 
-function OrnamentDivider({ light = false }: { light?: boolean }) {
-  const c = light ? "rgba(212,175,55,0.4)" : Colors.gold;
+function Sep() {
   return (
-    <View style={s.ornDivider}>
-      <View style={[s.ornLine, { backgroundColor: c }]} />
-      <Text style={[s.ornStar, { color: c }]}>✦</Text>
-      <View style={[s.ornLine, { backgroundColor: c }]} />
+    <View style={s.sep}>
+      <View style={s.sepLine} />
+      <Text style={s.sepDot}>✦</Text>
+      <View style={s.sepLine} />
     </View>
   );
 }
@@ -45,11 +41,36 @@ function LimbCell({ label, value, sub }: { label: string; value: string; sub?: s
   );
 }
 
-function TimeChip({ label, value, danger = false }: { label: string; value: string; danger?: boolean }) {
+function VDiv() {
+  return <View style={s.vDiv} />;
+}
+
+function InlineRow({
+  icon, label, left, right, leftDanger, rightDanger,
+}: {
+  icon: string; label: string;
+  left: { name: string; value: string };
+  right?: { name: string; value: string };
+  leftDanger?: boolean; rightDanger?: boolean;
+}) {
   return (
-    <View style={[s.timeChip, danger && s.timeChipDanger]}>
-      <Text style={[s.timeChipLabel, danger && s.timeChipLabelDanger]}>{label}</Text>
-      <Text style={[s.timeChipValue, danger && s.timeChipValueDanger]}>{value}</Text>
+    <View style={s.inlineRow}>
+      <View style={s.inlineTag}>
+        <MaterialCommunityIcons name={icon as any} size={10} color={Colors.gold} />
+        <Text style={s.inlineTagText}>{label}</Text>
+      </View>
+      <View style={s.inlineCells}>
+        <View style={[s.inlineCell, leftDanger && s.inlineCellDanger]}>
+          <Text style={[s.inlineCellLabel, leftDanger && s.inlineCellLabelD]}>{left.name}</Text>
+          <Text style={[s.inlineCellVal, leftDanger && s.inlineCellValD]}>{left.value}</Text>
+        </View>
+        {right && (
+          <View style={[s.inlineCell, rightDanger && s.inlineCellDanger]}>
+            <Text style={[s.inlineCellLabel, rightDanger && s.inlineCellLabelD]}>{right.name}</Text>
+            <Text style={[s.inlineCellVal, rightDanger && s.inlineCellValD]}>{right.value}</Text>
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -63,8 +84,7 @@ export default function HomeScreen() {
 
   const loadData = useCallback(() => {
     if (!localObserver) return;
-    const today = new Date();
-    const data = getDualPanchangam(today, localObserver, homeObserver);
+    const data = getDualPanchangam(new Date(), localObserver, homeObserver);
     setDualData(data);
     const fests = getUpcomingFestivals(1);
     setNextFest(fests[0] || null);
@@ -74,74 +94,64 @@ export default function HomeScreen() {
 
   const topPad = Platform.OS === "web" ? insets.top + 67 : insets.top;
   const shimmer = useRef(new Animated.Value(0)).current;
-
   useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(shimmer, { toValue: 1, duration: 2500, useNativeDriver: true }),
-        Animated.timing(shimmer, { toValue: 0, duration: 2500, useNativeDriver: true }),
-      ])
-    ).start();
+    Animated.loop(Animated.sequence([
+      Animated.timing(shimmer, { toValue: 1, duration: 2500, useNativeDriver: true }),
+      Animated.timing(shimmer, { toValue: 0, duration: 2500, useNativeDriver: true }),
+    ])).start();
   }, []);
-
-  const shimmerOpacity = shimmer.interpolate({ inputRange: [0, 1], outputRange: [0, 0.25] });
+  const shimmerOpacity = shimmer.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
 
   if (loading || !dualData) {
     return (
       <View style={[s.loadingScreen, { paddingTop: topPad }]}>
-        <BackgroundVideo isMuted={true} />
-        <View style={[StyleSheet.absoluteFill, s.videoDimmer]} pointerEvents="none" />
-        <View style={s.loadingOrnament}>
-          <MaterialCommunityIcons name="weather-sunset-up" size={48} color={Colors.gold} />
-        </View>
-        <ActivityIndicator size="large" color={Colors.gold} style={{ marginTop: 20 }} />
+        <BackgroundVideo isMuted />
+        <View style={[StyleSheet.absoluteFill, s.dimmer]} pointerEvents="none" />
+        <MaterialCommunityIcons name="weather-sunset-up" size={44} color={Colors.gold} />
+        <ActivityIndicator size="large" color={Colors.gold} style={{ marginTop: 16 }} />
         <Text style={s.loadingText}>పంచాంగం లెక్కిస్తోంది</Text>
-        <Text style={s.loadingSubText}>Computing Panchangam…</Text>
       </View>
     );
   }
 
   const { local } = dualData;
   const p = local.panchang;
-  const inauspicious = local.inauspicious;
+  const ina = local.inauspicious;
+  const sr = moment(p.sunrise, "hh:mm A");
+  const ss = moment(p.sunset, "hh:mm A");
+  const totalMin = ss.diff(sr, "minutes");
+  const brahma = sr.clone().subtract(96, "minutes").format("h:mm");
+  const abhiS = sr.clone().add(Math.floor(totalMin * 7 / 15), "minutes").format("h:mm");
+  const abhiE = sr.clone().add(Math.ceil(totalMin * 8 / 15), "minutes").format("h:mm");
 
-  const srMoment = moment(p.sunrise, "hh:mm A");
-  const ssMoment = moment(p.sunset, "hh:mm A");
-  const totalMin = ssMoment.diff(srMoment, "minutes");
-  const brahmaMuhu = srMoment.clone().subtract(96, "minutes").format("h:mm A");
-  const abhijitStart = srMoment.clone().add(Math.floor(totalMin * 7 / 15), "minutes").format("h:mm A");
-  const abhijitEnd = srMoment.clone().add(Math.ceil(totalMin * 8 / 15), "minutes").format("h:mm A");
-
-  const festDaysAway = nextFest
-    ? moment(nextFest.date).diff(moment().startOf("day"), "days")
-    : null;
-  const festLabel = festDaysAway === 0 ? "ఈ రోజు!" : festDaysAway === 1 ? "రేపు" : `${festDaysAway} రోజులు`;
+  const festDays = nextFest ? moment(nextFest.date).diff(moment().startOf("day"), "days") : null;
+  const festLabel = festDays === 0 ? "ఈ రోజు!" : festDays === 1 ? "రేపు" : `${festDays}రో`;
 
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
   return (
     <View style={s.screen}>
       <BackgroundVideo isMuted={isMuted} />
-      <View style={[StyleSheet.absoluteFill, s.videoDimmer]} pointerEvents="none" />
+      <View style={[StyleSheet.absoluteFill, s.dimmer]} pointerEvents="none" />
 
-      {/* ── Header ── */}
+      {/* Header — tight single row */}
       <LinearGradient
-        colors={["rgba(80,0,0,0.95)", "rgba(128,0,0,0.82)"]}
+        colors={["rgba(70,0,0,0.97)", "rgba(120,0,0,0.85)"]}
         start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-        style={[s.header, { paddingTop: topPad + 10 }]}
+        style={[s.header, { paddingTop: topPad + 6 }]}
       >
-        <Animated.View style={[StyleSheet.absoluteFill, s.headerShimmer, { opacity: shimmerOpacity }]} pointerEvents="none" />
-        <View style={s.headerInner}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#FFD700", opacity: shimmerOpacity }]} pointerEvents="none" />
+        <View style={s.headerRow}>
           <View>
             <Text style={s.headerTitle}>తెలుగు దర్శిని</Text>
-            <Text style={s.headerSub}>Telugu Dharsini · Panchangam</Text>
+            <Text style={s.headerSub}>Panchangam · {local.label}</Text>
           </View>
           <View style={s.headerRight}>
             <TouchableOpacity style={s.muteBtn} onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setIsMuted(m => !m);
             }}>
-              <Ionicons name={isMuted ? "volume-mute" : "volume-high"} size={16} color={Colors.gold} />
+              <Ionicons name={isMuted ? "volume-mute" : "volume-high"} size={14} color={Colors.gold} />
             </TouchableOpacity>
             <View style={s.dateBadge}>
               <Text style={s.dateBadgeDay}>{moment().format("DD")}</Text>
@@ -151,86 +161,90 @@ export default function HomeScreen() {
         </View>
       </LinearGradient>
 
-      {/* ── Rich Cultural Card ── */}
-      <View style={[s.cardWrap, { paddingBottom: bottomPad + 8 }]}>
+      {/* Full-height card */}
+      <View style={[s.cardWrap, { paddingBottom: bottomPad + 4 }]}>
         <LinearGradient
-          colors={["#8B6914", "#FFD700", "#D4AF37", "#FFD700", "#8B6914"]}
+          colors={["#7A5500", "#FFD700", "#C8A000", "#FFD700", "#7A5500"]}
           start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
           style={s.cardBorder}
         >
           <View style={s.cardInner}>
 
-            {/* ── Vara + Date ── */}
-            <View style={s.varaRow}>
-              <Text style={s.varaName}>{p.vara.name}</Text>
-              <View style={s.pakshaPill}>
-                <Text style={s.pakshaPillText}>{p.tithi.paksha}</Text>
+            {/* Vara + Paksha + Date on one block */}
+            <View style={s.varaBlock}>
+              <View style={s.varaRow}>
+                <Text style={s.varaText}>{p.vara.name}</Text>
+                <View style={s.pakshaPill}>
+                  <Text style={s.pakshaPillText}>{p.tithi.paksha}</Text>
+                </View>
               </View>
+              <Text style={s.dateText}>{moment(p.date).format("DD MMMM YYYY")} · {p.masam || ""}</Text>
             </View>
-            <Text style={s.cardDate}>{moment(p.date).format("DD MMMM YYYY")}</Text>
-            <Text style={s.cardDateEn}>{local.label}</Text>
 
-            <OrnamentDivider />
+            <Sep />
 
-            {/* ── Five Limbs Grid ── */}
+            {/* 5 Limbs — 2 rows, full-width */}
             <View style={s.limbGrid}>
-              <LimbCell label="తిథి" value={p.tithi.name} sub={p.tithi.endsAt !== "—" ? `${p.tithi.endsAt} వరకు` : undefined} />
-              <View style={s.limbVDiv} />
-              <LimbCell label="నక్షత్రం" value={p.nakshatra.name} sub={p.nakshatra.endsAt !== "—" ? `${p.nakshatra.endsAt} వరకు` : undefined} />
+              <LimbCell label="తిథి" value={p.tithi.name}
+                sub={p.tithi.endsAt !== "—" ? `${p.tithi.endsAt} వరకు` : undefined} />
+              <VDiv />
+              <LimbCell label="నక్షత్రం" value={p.nakshatra.name}
+                sub={p.nakshatra.endsAt !== "—" ? `${p.nakshatra.endsAt} వరకు` : undefined} />
+              <VDiv />
+              <LimbCell label="యోగం" value={p.yoga.name}
+                sub={p.yoga.endsAt !== "—" ? `${p.yoga.endsAt} వరకు` : undefined} />
             </View>
-            <View style={s.limbRow2}>
-              <LimbCell label="యోగం" value={p.yoga.name} sub={p.yoga.endsAt !== "—" ? `${p.yoga.endsAt} వరకు` : undefined} />
-              <View style={s.limbVDiv} />
+            <View style={s.limbGrid}>
               <LimbCell label="కరణం" value={p.karana.name} />
-              <View style={s.limbVDiv} />
-              <LimbCell label="వారం" value={p.vara.name.slice(0, 4)} />
-            </View>
-
-            <OrnamentDivider light />
-
-            {/* ── Sun Strip ── */}
-            <View style={s.sunStrip}>
-              <View style={s.sunItem}>
-                <MaterialCommunityIcons name="weather-sunset-up" size={18} color="#FF8C00" />
-                <Text style={s.sunLabel}>సూర్యోదయం</Text>
-                <Text style={s.sunTime}>{p.sunrise}</Text>
-              </View>
-              <View style={s.sunDash}><Text style={s.sunDashText}>✦</Text></View>
-              <View style={s.sunItem}>
-                <MaterialCommunityIcons name="weather-sunset-down" size={18} color="#B8600B" />
-                <Text style={s.sunLabel}>సూర్యాస్తమయం</Text>
-                <Text style={s.sunTime}>{p.sunset}</Text>
+              <VDiv />
+              <LimbCell label="వారం" value={p.vara.name} />
+              <VDiv />
+              {/* Sunrise/Sunset inline */}
+              <View style={s.limbCell}>
+                <Text style={s.limbLabel}>సూర్యోదయం · అస్తమయం</Text>
+                <Text style={s.sunTimes}>{p.sunrise} – {p.sunset}</Text>
               </View>
             </View>
 
-            <OrnamentDivider light />
+            <Sep />
 
-            {/* ── Auspicious Times ── */}
-            <Text style={s.sectionLabel}>శుభ సమయములు</Text>
-            <View style={s.chipRow}>
-              <TimeChip label="బ్రహ్మ ముహూ" value={brahmaMuhu} />
-              <TimeChip label="అభిజిత్" value={`${abhijitStart}–${abhijitEnd}`} />
+            {/* Auspicious — label + 2 chips on one line */}
+            <InlineRow
+              icon="white-balance-sunny" label="శుభ"
+              left={{ name: "బ్రహ్మ ముహూ", value: brahma }}
+              right={{ name: "అభిజిత్", value: `${abhiS}–${abhiE}` }}
+            />
+
+            <Sep />
+
+            {/* Inauspicious — two rows of 2 */}
+            <InlineRow
+              icon="alert-circle-outline" label="అశుభ"
+              left={{ name: "రాహు కాలం", value: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` }}
+              right={{ name: "యమగండం", value: `${ina.yamagandam.start}–${ina.yamagandam.end}` }}
+              leftDanger rightDanger
+            />
+            <View style={s.inaRow2}>
+              <View style={[s.inlineCell, s.inlineCellDanger, { flex: 1 }]}>
+                <Text style={[s.inlineCellLabel, s.inlineCellLabelD]}>గులిక కాలం</Text>
+                <Text style={[s.inlineCellVal, s.inlineCellValD]}>{ina.gulikaKaal.start}–{ina.gulikaKaal.end}</Text>
+              </View>
+              {local.varjyam && (
+                <View style={[s.inlineCell, s.inlineCellDanger, { flex: 1 }]}>
+                  <Text style={[s.inlineCellLabel, s.inlineCellLabelD]}>వర్జ్యం</Text>
+                  <Text style={[s.inlineCellVal, s.inlineCellValD]}>{local.varjyam.start}–{local.varjyam.end}</Text>
+                </View>
+              )}
             </View>
 
-            <OrnamentDivider light />
-
-            {/* ── Inauspicious Times ── */}
-            <Text style={s.sectionLabel}>అశుభ సమయములు</Text>
-            <View style={s.chipRow}>
-              <TimeChip danger label="రాహు" value={`${inauspicious.rahuKaalam.start}–${inauspicious.rahuKaalam.end}`} />
-              <TimeChip danger label="యమ" value={`${inauspicious.yamagandam.start}–${inauspicious.yamagandam.end}`} />
-              <TimeChip danger label="గులిక" value={`${inauspicious.gulikaKaal.start}–${inauspicious.gulikaKaal.end}`} />
-            </View>
-
-            {/* ── Festival Strip ── */}
             {nextFest && (
               <>
-                <OrnamentDivider light />
-                <View style={s.festStrip}>
-                  <MaterialCommunityIcons name="star-crescent" size={14} color={Colors.gold} />
+                <Sep />
+                <View style={s.festRow}>
+                  <MaterialCommunityIcons name="star-crescent" size={12} color={Colors.maroon} />
                   <Text style={s.festName} numberOfLines={1}>{nextFest.name}</Text>
-                  <View style={s.festBadge}>
-                    <Text style={s.festBadgeText}>{festLabel}</Text>
+                  <View style={s.festPill}>
+                    <Text style={s.festPillText}>{festLabel}</Text>
                   </View>
                 </View>
               </>
@@ -244,125 +258,106 @@ export default function HomeScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#1A0000" },
+  screen: { flex: 1, backgroundColor: "#0E0000" },
+  dimmer: { backgroundColor: "rgba(0,0,0,0.48)" },
 
   loadingScreen: {
-    flex: 1, backgroundColor: "#1A0000",
-    justifyContent: "center", alignItems: "center", paddingHorizontal: 24, overflow: "hidden",
-  },
-  videoDimmer: { backgroundColor: "rgba(0,0,0,0.50)" },
-  loadingOrnament: {
-    width: 90, height: 90, borderRadius: 45,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    flex: 1, backgroundColor: "#0E0000", overflow: "hidden",
     justifyContent: "center", alignItems: "center",
-    borderWidth: 2, borderColor: "rgba(212,175,55,0.3)",
   },
   loadingText: {
-    fontFamily: "Ramabhadra_400Regular", fontSize: 22,
-    color: Colors.gold, marginTop: 18,
-    textShadowColor: "rgba(212,175,55,0.8)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 12,
+    fontFamily: "Ramabhadra_400Regular", fontSize: 18, color: Colors.gold, marginTop: 12,
+    textShadowColor: "rgba(212,175,55,0.8)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10,
   },
-  loadingSubText: { fontFamily: "Poppins_400Regular", fontSize: 12, color: "rgba(255,215,0,0.5)", marginTop: 4 },
 
   /* Header */
-  header: { paddingHorizontal: 18, paddingBottom: 12, overflow: "hidden" },
-  headerShimmer: { backgroundColor: "#FFD700" },
-  headerInner: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  header: { paddingHorizontal: 16, paddingBottom: 8, overflow: "hidden" },
+  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   headerTitle: {
-    fontFamily: "Ramabhadra_400Regular", fontSize: 28, color: "#FFD700",
-    textShadowColor: "rgba(212,175,55,0.9)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 12,
+    fontFamily: "Ramabhadra_400Regular", fontSize: 22, color: "#FFD700",
+    textShadowColor: "rgba(255,215,0,0.7)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10,
   },
-  headerSub: { fontFamily: "Poppins_400Regular", fontSize: 10, color: "rgba(255,215,0,0.6)", marginTop: 1 },
-  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
+  headerSub: { fontFamily: "Poppins_400Regular", fontSize: 9, color: "rgba(255,215,0,0.55)", marginTop: 1 },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 7 },
   muteBtn: {
-    width: 32, height: 32, borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderWidth: 1, borderColor: "rgba(212,175,55,0.4)",
+    width: 28, height: 28, borderRadius: 14,
+    backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(212,175,55,0.35)",
     justifyContent: "center", alignItems: "center",
   },
   dateBadge: {
-    width: 46, height: 46, borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderWidth: 1.5, borderColor: Colors.gold,
+    width: 40, height: 40, borderRadius: 10,
+    backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1.5, borderColor: Colors.gold,
     justifyContent: "center", alignItems: "center",
   },
-  dateBadgeDay: { fontFamily: "Poppins_800ExtraBold", fontSize: 18, color: Colors.gold, lineHeight: 20 },
-  dateBadgeMon: { fontFamily: "Poppins_600SemiBold", fontSize: 9, color: "rgba(255,215,0,0.7)" },
+  dateBadgeDay: { fontFamily: "Poppins_800ExtraBold", fontSize: 15, color: Colors.gold, lineHeight: 17 },
+  dateBadgeMon: { fontFamily: "Poppins_600SemiBold", fontSize: 8, color: "rgba(255,215,0,0.65)" },
 
-  /* Card wrap */
-  cardWrap: { flex: 1, paddingHorizontal: 14, paddingTop: 10, justifyContent: "center" },
-  cardBorder: { borderRadius: 20, padding: 2.5 },
+  /* Card */
+  cardWrap: { flex: 1, paddingHorizontal: 10, paddingTop: 6 },
+  cardBorder: { flex: 1, borderRadius: 18, padding: 2 },
   cardInner: {
-    backgroundColor: "rgba(255, 250, 225, 0.97)",
-    borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12,
+    flex: 1, backgroundColor: "rgba(255,250,222,0.97)",
+    borderRadius: 16, paddingHorizontal: 13, paddingVertical: 10,
+    justifyContent: "space-between",
   },
 
-  /* Vara row */
+  /* Vara block */
+  varaBlock: {},
   varaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  varaName: {
-    fontFamily: "Ramabhadra_400Regular", fontSize: 26, color: Colors.maroon,
-    textShadowColor: "rgba(128,0,0,0.3)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4,
+  varaText: {
+    fontFamily: "Ramabhadra_400Regular", fontSize: 24, color: Colors.maroon,
+    textShadowColor: "rgba(128,0,0,0.2)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3,
   },
   pakshaPill: {
-    backgroundColor: Colors.maroon, borderRadius: 10,
-    paddingHorizontal: 10, paddingVertical: 3,
+    backgroundColor: Colors.maroon, borderRadius: 8,
+    paddingHorizontal: 9, paddingVertical: 2,
   },
-  pakshaPillText: { fontFamily: "HindGuntur_700Bold", fontSize: 11, color: Colors.gold },
+  pakshaPillText: { fontFamily: "HindGuntur_700Bold", fontSize: 10, color: Colors.gold },
+  dateText: { fontFamily: "HindGuntur_600SemiBold", fontSize: 12, color: "#4A0000", marginTop: 1 },
 
-  cardDate: { fontFamily: "HindGuntur_600SemiBold", fontSize: 14, color: "#4A0000", marginTop: 1 },
-  cardDateEn: { fontFamily: "Poppins_400Regular", fontSize: 10, color: Colors.gray, marginTop: 1 },
-
-  /* Ornament divider */
-  ornDivider: { flexDirection: "row", alignItems: "center", marginVertical: 8 },
-  ornLine: { flex: 1, height: 0.8 },
-  ornStar: { fontFamily: "Poppins_400Regular", fontSize: 10, marginHorizontal: 8 },
+  /* Separator */
+  sep: { flexDirection: "row", alignItems: "center", marginVertical: 5 },
+  sepLine: { flex: 1, height: 0.8, backgroundColor: "rgba(180,140,0,0.4)" },
+  sepDot: { fontFamily: "Poppins_400Regular", fontSize: 9, color: "rgba(180,140,0,0.6)", marginHorizontal: 7 },
 
   /* Limb grid */
-  limbGrid: { flexDirection: "row", alignItems: "flex-start", marginBottom: 4 },
-  limbRow2: { flexDirection: "row", alignItems: "flex-start" },
-  limbCell: { flex: 1, alignItems: "center", paddingVertical: 4 },
-  limbVDiv: { width: 1, backgroundColor: "rgba(128,0,0,0.2)", alignSelf: "stretch", marginVertical: 2 },
-  limbLabel: { fontFamily: "HindGuntur_700Bold", fontSize: 9, color: Colors.maroon, textTransform: "uppercase", letterSpacing: 0.5 },
-  limbValue: { fontFamily: "Ramabhadra_400Regular", fontSize: 15, color: "#1A0000", marginTop: 2, textAlign: "center" },
-  limbSub: { fontFamily: "HindGuntur_400Regular", fontSize: 8, color: Colors.gray, marginTop: 1, textAlign: "center" },
+  limbGrid: { flexDirection: "row", alignItems: "flex-start" },
+  limbCell: { flex: 1, alignItems: "center", paddingVertical: 3 },
+  vDiv: { width: 1, backgroundColor: "rgba(128,0,0,0.15)", alignSelf: "stretch", marginVertical: 2 },
+  limbLabel: { fontFamily: "HindGuntur_700Bold", fontSize: 8, color: Colors.maroon, textTransform: "uppercase", letterSpacing: 0.3, textAlign: "center" },
+  limbValue: { fontFamily: "Ramabhadra_400Regular", fontSize: 14, color: "#1A0000", marginTop: 1, textAlign: "center" },
+  limbSub: { fontFamily: "HindGuntur_400Regular", fontSize: 7.5, color: "#777", marginTop: 1, textAlign: "center" },
+  sunTimes: { fontFamily: "Poppins_600SemiBold", fontSize: 10, color: "#2D0808", marginTop: 2, textAlign: "center" },
 
-  /* Sun strip */
-  sunStrip: { flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
-  sunItem: { alignItems: "center", gap: 2 },
-  sunLabel: { fontFamily: "HindGuntur_600SemiBold", fontSize: 9, color: Colors.maroon },
-  sunTime: { fontFamily: "Poppins_700Bold", fontSize: 13, color: "#2D0808" },
-  sunDash: { alignItems: "center" },
-  sunDashText: { color: Colors.gold, fontSize: 16 },
-
-  /* Section label */
-  sectionLabel: {
-    fontFamily: "HindGuntur_700Bold", fontSize: 10, color: Colors.maroon,
-    textTransform: "uppercase", letterSpacing: 1, marginBottom: 5,
+  /* Inline row (label + cell pairs) */
+  inlineRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  inlineTag: {
+    flexDirection: "column", alignItems: "center", justifyContent: "center",
+    backgroundColor: Colors.maroon, borderRadius: 6,
+    paddingHorizontal: 5, paddingVertical: 4, width: 36,
   },
-
-  /* Time chips */
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 2 },
-  timeChip: {
-    flex: 1, minWidth: 80, backgroundColor: "rgba(212,175,55,0.1)",
-    borderWidth: 1, borderColor: "rgba(212,175,55,0.4)",
-    borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, alignItems: "center",
+  inlineTagText: { fontFamily: "HindGuntur_700Bold", fontSize: 7.5, color: Colors.gold, marginTop: 2, textAlign: "center" },
+  inlineCells: { flex: 1, flexDirection: "row", gap: 6 },
+  inlineCell: {
+    flex: 1, backgroundColor: "rgba(212,175,55,0.1)", borderWidth: 1,
+    borderColor: "rgba(212,175,55,0.35)", borderRadius: 7,
+    paddingHorizontal: 7, paddingVertical: 4, alignItems: "center",
   },
-  timeChipDanger: { backgroundColor: "rgba(128,0,0,0.06)", borderColor: "rgba(128,0,0,0.25)" },
-  timeChipLabel: { fontFamily: "HindGuntur_600SemiBold", fontSize: 8, color: Colors.maroon, textTransform: "uppercase" },
-  timeChipLabelDanger: { color: "#8B0000" },
-  timeChipValue: { fontFamily: "Poppins_600SemiBold", fontSize: 10, color: "#2D0808", marginTop: 1 },
-  timeChipValueDanger: { color: "#8B0000" },
+  inlineCellDanger: { backgroundColor: "rgba(128,0,0,0.06)", borderColor: "rgba(128,0,0,0.22)" },
+  inlineCellLabel: { fontFamily: "HindGuntur_600SemiBold", fontSize: 8, color: "#6B3A00", textTransform: "uppercase" },
+  inlineCellLabelD: { color: "#8B0000" },
+  inlineCellVal: { fontFamily: "Poppins_600SemiBold", fontSize: 10, color: "#2D0808", marginTop: 1 },
+  inlineCellValD: { color: "#8B0000" },
 
-  /* Festival strip */
-  festStrip: {
+  inaRow2: { flexDirection: "row", gap: 6, marginTop: 5 },
+
+  /* Festival */
+  festRow: {
     flexDirection: "row", alignItems: "center", gap: 6,
-    backgroundColor: "rgba(128,0,0,0.06)",
-    borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6,
+    backgroundColor: "rgba(128,0,0,0.07)", borderRadius: 7,
+    paddingHorizontal: 9, paddingVertical: 5,
   },
   festName: { flex: 1, fontFamily: "HindGuntur_600SemiBold", fontSize: 12, color: "#2D0808" },
-  festBadge: {
-    backgroundColor: Colors.maroon, borderRadius: 8,
-    paddingHorizontal: 8, paddingVertical: 2,
-  },
-  festBadgeText: { fontFamily: "Poppins_600SemiBold", fontSize: 9, color: Colors.gold },
+  festPill: { backgroundColor: Colors.maroon, borderRadius: 7, paddingHorizontal: 8, paddingVertical: 2 },
+  festPillText: { fontFamily: "Poppins_600SemiBold", fontSize: 9, color: Colors.gold },
 });

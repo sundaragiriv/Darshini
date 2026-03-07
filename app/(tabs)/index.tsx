@@ -238,15 +238,15 @@ const lb = StyleSheet.create({
   card:  { flex: 1, backgroundColor: "rgba(18,3,1,0.93)", borderWidth: 1,
            borderColor: "rgba(212,175,55,0.30)", borderRadius: 9,
            alignItems: "center", justifyContent: "center",
-           paddingVertical: 9, paddingHorizontal: 5, overflow: "hidden" },
+           paddingVertical: 14, paddingHorizontal: 5, overflow: "hidden" },
   shine: { position: "absolute", top: 0, left: 0, right: 0, height: 1.5,
            backgroundColor: "rgba(255,245,180,0.38)" },
-  lbl:   { fontFamily: F.te600, fontSize: 9, color: "rgba(255,215,0,0.50)",
-           letterSpacing: 0.3, includeFontPadding: false, lineHeight: 12, textAlign: "center", marginTop: 2 },
-  val:   { fontFamily: F.display, fontSize: 20, color: "#FFE870", marginTop: 2,
-           includeFontPadding: false, textAlign: "center", lineHeight: 24 },
-  sub:   { fontFamily: F.te400, fontSize: 9.5, color: "rgba(255,195,90,0.55)", marginTop: 2,
-           includeFontPadding: false, lineHeight: 12, textAlign: "center" },
+  lbl:   { fontFamily: F.te600, fontSize: 9.5, color: "rgba(255,215,0,0.52)",
+           letterSpacing: 0.3, includeFontPadding: false, lineHeight: 13, textAlign: "center", marginTop: 2 },
+  val:   { fontFamily: F.display, fontSize: 24, color: "#FFE870", marginTop: 3,
+           includeFontPadding: false, textAlign: "center", lineHeight: 29 },
+  sub:   { fontFamily: F.te400, fontSize: 10, color: "rgba(255,195,90,0.58)", marginTop: 3,
+           includeFontPadding: false, lineHeight: 13, textAlign: "center" },
 });
 
 // ── Sankalpam Modal ───────────────────────────────────────────────────────────
@@ -739,7 +739,7 @@ export default function HomeScreen() {
 
           {/* Center: embossed Vara circle */}
           <View style={s.varaCenter}>
-            <VaraDeityIcon idx={varaIdx} size={62} />
+            <VaraDeityIcon idx={varaIdx} size={70} />
             <Text style={s.varaCenterName} allowFontScaling={false}>{p.vara.name}</Text>
             <View style={s.pakshaPill}>
               <Text style={s.pakshaTxt} allowFontScaling={false}>{p.tithi.paksha}</Text>
@@ -917,7 +917,7 @@ const s = StyleSheet.create({
   dateMon:       { fontFamily: F.ui600, fontSize: 8, color: "rgba(255,215,0,0.65)" },
   datePick:      { alignItems: "center", marginTop: 1 },
 
-  content:  { flex: 1, paddingHorizontal: 9, paddingTop: 5, justifyContent: "space-between" },
+  content:  { flex: 1, paddingHorizontal: 9, paddingTop: 5, gap: 7 },
 
   // ── ZONE A — Samvatsara bar
   samvatsaraBar:   { paddingHorizontal: 14, paddingVertical: 6, overflow: "hidden" },
@@ -929,11 +929,11 @@ const s = StyleSheet.create({
                      includeFontPadding: false, lineHeight: 13, textAlign: "center", marginTop: 1 },
 
   // ── ZONE B — Pancha Anga 3-column
-  zoneB:       { flexDirection: "row", gap: 6 },
+  zoneB:       { flex: 1, flexDirection: "row", gap: 6 },
   limbCol:     { flex: 2, flexDirection: "column" },
-  varaCenter:  { width: 88, alignItems: "center", justifyContent: "center", gap: 5 },
-  varaCenterName: { fontFamily: F.display, fontSize: 18, color: "#FFD700",
-                    includeFontPadding: false, lineHeight: 22, textAlign: "center",
+  varaCenter:  { width: 94, alignItems: "center", justifyContent: "center", gap: 6 },
+  varaCenterName: { fontFamily: F.display, fontSize: 21, color: "#FFD700",
+                    includeFontPadding: false, lineHeight: 25, textAlign: "center",
                     textShadowColor: "rgba(212,175,55,0.35)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
   pakshaPill:  { backgroundColor: "rgba(212,175,55,0.16)", borderWidth: 1,
                  borderColor: "rgba(212,175,55,0.55)", borderRadius: 8,
@@ -946,7 +946,7 @@ const s = StyleSheet.create({
   gcRow:      { flexDirection: "row" },
   gcHDiv:     { height: 1, backgroundColor: "rgba(212,175,55,0.15)" },
   gcVDiv:     { width: 1, backgroundColor: "rgba(212,175,55,0.15)" },
-  gcCell:     { flex: 1, paddingHorizontal: 9, paddingVertical: 8, overflow: "hidden" },
+  gcCell:     { flex: 1, paddingHorizontal: 10, paddingVertical: 10, overflow: "hidden" },
   gcShine:    { position: "absolute", top: 0, left: 0, right: 0, height: 1.5,
                 backgroundColor: "rgba(255,245,160,0.28)" },
   gcAusp:     { backgroundColor: "rgba(10,30,8,0.90)" },
@@ -956,8 +956,8 @@ const s = StyleSheet.create({
   gcTitle:    { fontFamily: F.te600, fontSize: 9, color: "rgba(255,215,0,0.65)",
                 includeFontPadding: false, lineHeight: 12 },
   gcTitleBad: { color: "rgba(255,100,80,0.70)" },
-  gcVal:      { fontFamily: F.ui700, fontSize: 11.5, color: "#FFE060",
-                includeFontPadding: false, lineHeight: 15 },
+  gcVal:      { fontFamily: F.ui700, fontSize: 13, color: "#FFE060",
+                includeFontPadding: false, lineHeight: 17 },
   gcValBad:   { color: "#FF8070" },
   gcLbl:      { fontFamily: F.te400, fontSize: 8.5, color: "rgba(255,195,120,0.50)",
                 includeFontPadding: false, lineHeight: 11, marginTop: 1 },

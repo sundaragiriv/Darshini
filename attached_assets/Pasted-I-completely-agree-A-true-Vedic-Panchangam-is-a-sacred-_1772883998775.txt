@@ -1,0 +1,35 @@
+I completely agree. A true Vedic Panchangam is a sacred map of time; inserting a generic ad in the middle of that data is like putting a billboard inside a temple. It breaks the "Dharsini" (vision) entirely.
+By removing that ad space, we reclaim the most valuable real estate on the screen. We can now use that space to achieve the "Fuller Data" and "Richness" you are looking for—making the text larger, the icons more detailed, and the information density match the quality of your North Carolina PDF.
+The "Fuller Data" Re-Alignment (No-Scroll, Single Screen)
+Without the ad interruption, we can expand the central "Manuscript Card" to show the complete Vedic profile of the day.
+1. Top Layer: The Global Context
+ * Language & Samvatsara: The Language Slider (English/Telugu) sits at the very top right. The Parabhava Nama Samvatsaram title spans the top, using a gold-gradient font with a subtle "Simple Shine."
+ * The Maasa Header: Beneath the year, we clearly show the Maasam (e.g., Vaisakha), Paksham (Shukla/Krishna), and Ayana/Rutu. This is the first level of "Fuller Data" reclaimed from the ad space.
+2. Middle Layer: The Panchangam Core (High-Density Grid)
+Instead of just names, we now have room for the full technical data from your PDF:
+ * Tithi & Nakshatra: These are the "Heroes." We use a Massive Bold Font for the names. Below each, we add the End Time (e.g., Ends at 6:40 PM) in a slightly smaller, high-contrast font.
+ * Yoga & Karana: Positioned side-by-side.
+ * The Vara (Day): Placed in a central, circular "Embossed Gold" element that acts as the anchor for the whole screen.
+3. The "Innovative Icons" Section
+This is where the "Beauty" happens. We use the reclaimed space to create a dedicated Solar/Lunar Timing Bar:
+ * Pagalu (Day) Group: *
+   * Sunrise: 6:05 AM | Sunset: 8:21 PM.
+   * Abhijit Muhurtham: Clearly marked with a "Good" glow.
+ * Rathri (Night) Group: *
+   * Rahu Kalam & Varjyam: Shown with the Rathri Icon if they fall after sunset, making the app "intelligent."
+The "Richness" Specs (Replit/Claude Implementation)
+| Feature | The "Rich" Upgrade |
+|---|---|
+| Typography | Use 'Suranna' for Telugu. Set letterSpacing: 0.5 and fontWeight: '900'. The text should feel like it's taking up every bit of available width ("Fuller"). |
+| Borders | Use a Double-Line Gold Border around the main data card to mimic ancient palm-leaf manuscripts. |
+| Color Depth | Use a Radial Gradient. Deep Crimson (#4A0000) in the corners, moving to a vibrant Vermillion (#A52A2A) in the center behind the text. |
+| Ads Placement | Move the Ad to a Bottom-Anchored Slim Banner or a "Reward-Video" link hidden in the menu, keeping the main canvas 100% pure. |
+Technical Prompt for the Replit UI Overhaul
+> "Refactor the UI to be a Pure Vedic Dashboard.
+>  * Remove all central ad containers. > 2. Expand the Data: Increase the font size of Tithi and Nakshatra by 30%.
+>  * Vertical Centering: Center the 'Manuscript Card' so it feels balanced on the screen.
+>  * Text Rendering: Apply includeFontPadding: false to all <Text> components to ensure the Telugu glyphs are perfectly aligned.
+>  * Visual Metaphors: Use the Rathri (Moon/Diya) and Pagalu (Sun/Chakra) icons to categorize the timings from the PDF.
+>  * Language Slider: Implement a glassmorphic toggle at the top-right that switches all strings between the 2026 PDF's Telugu and English translations."
+> 
+Would you like me to generate the "Language Mapping" for the month of May 2026 so you can test the slider's "Fuller Text" transition right now?

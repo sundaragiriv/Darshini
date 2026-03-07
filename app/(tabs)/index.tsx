@@ -236,18 +236,13 @@ function BreathingIcon({ name, size, color }: { name: string; size: number; colo
   );
 }
 
-// ── 3D Sun badge (gradient circle + rays + chakra icon, breathing) ────────────
+// ── 3D Sun badge (gradient circle + chakra icon, breathing scale) ─────────────
 function SunBadge({ size = 18 }: { size?: number }) {
   const breath = useRef(new Animated.Value(1)).current;
-  const glow   = useRef(new Animated.Value(0.6)).current;
   useEffect(() => {
     Animated.loop(Animated.sequence([
       Animated.timing(breath, { toValue: 1.02, duration: 1400, useNativeDriver: true }),
       Animated.timing(breath, { toValue: 0.98, duration: 1400, useNativeDriver: true }),
-    ])).start();
-    Animated.loop(Animated.sequence([
-      Animated.timing(glow, { toValue: 1.0, duration: 1800, useNativeDriver: true }),
-      Animated.timing(glow, { toValue: 0.6, duration: 1800, useNativeDriver: true }),
     ])).start();
   }, []);
   return (
@@ -257,9 +252,7 @@ function SunBadge({ size = 18 }: { size?: number }) {
         style={{ width: size, height: size, borderRadius: size / 2,
           alignItems: "center", justifyContent: "center",
           borderWidth: 1, borderColor: "rgba(255,230,80,0.60)" }}>
-        <Animated.View style={{ opacity: glow }}>
-          <MaterialCommunityIcons name="white-balance-sunny" size={Math.round(size * 0.65)} color="#FFF3A0" />
-        </Animated.View>
+        <MaterialCommunityIcons name="white-balance-sunny" size={Math.round(size * 0.65)} color="#FFF3A0" />
       </LinearGradient>
     </Animated.View>
   );

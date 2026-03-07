@@ -7,6 +7,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useFonts, Poppins_400Regular, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { Ramabhadra_400Regular } from "@expo-google-fonts/ramabhadra";
 import { HindGuntur_400Regular, HindGuntur_600SemiBold, HindGuntur_700Bold } from "@expo-google-fonts/hind-guntur";
+import { NotoSansTelugu_400Regular, NotoSansTelugu_600SemiBold, NotoSansTelugu_700Bold } from "@expo-google-fonts/noto-sans-telugu";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
 import { UserProvider } from "@/context/UserContext";
@@ -31,6 +32,9 @@ export default function RootLayout() {
     HindGuntur_400Regular,
     HindGuntur_600SemiBold,
     HindGuntur_700Bold,
+    NotoSansTelugu_400Regular,
+    NotoSansTelugu_600SemiBold,
+    NotoSansTelugu_700Bold,
   });
 
   useEffect(() => {

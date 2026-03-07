@@ -1,0 +1,33 @@
+Generating AI images and using them directly as icons is a "performance killer" because they are usually heavy bitmaps (PNGs/JPEGs). They require significant RAM to decode, bloat your bundle size, and cause "jank" during scrolling.
+For a visually rich Panchangam app, you want the aesthetic of AI but the performance of code. Here is the professional way to do it:
+1. The "Vectorize" Workflow (Best for Logos & Symbols)
+Instead of using the raw image, convert your AI-generated graphics into SVGs (Scalable Vector Graphics).
+ * Why: SVGs are just XML code. They are tiny (kilobytes vs megabytes) and infinitely scalable without blurring.
+ * How: 1.  Generate your icon in Replit or Midjourney.
+   2.  Use a tool like VectorWitch or LottieFiles "Prompt to Vector" (new in 2026) to turn that image into a clean SVG.
+   3.  In Replit, use the library react-native-svg.
+ * Result: Crisp, gold-leaf Vedic icons that load instantly and don't lag your scroll.
+2. Use "Skia" for "Living" Icons (The 2026 Standard)
+Since you want "visually rich" graphics, standard SVGs might feel too flat. React Native Skia is the secret weapon for 2026.
+ * The Magic: It lets you use Shaders. You can take a simple shape and apply a "Glow," "Glassmorphism," or "Liquid Metal" effect that is rendered by the phone's GPU (the gaming chip), not the main processor.
+ * Example: Instead of an image of a sun, you draw a circle in Skia and apply a RuntimeShader to make it pulse and shimmer.
+3. The "Expo Image" Component (For Complex Artwork)
+If you must use a rich AI image (like a detailed painting of a deity), do not use the standard <Image /> tag.
+ * Use: expo-image.
+ * Why: It supports BlurHash. While the heavy image is loading in the background, it shows a beautiful, colorful blurred placeholder so the user doesn't see a blank space. It also handles aggressive caching and memory management automatically.
+4. Lottie for "Micro-Animations"
+If you want your icons to move (e.g., a moon that slowly waxes and wanes), don't use a video or a GIF.
+ * Workflow: AI Image \rightarrow SVG \rightarrow Lottie.
+ * Benefit: It’s an animation format that is essentially "code that moves." It’s extremely light on the "capo" (CPU/RAM).
+Comparison Table: What to use when?
+| Element | Format | Library | Performance |
+|---|---|---|---|
+| Simple Symbols | SVG | react-native-svg | ⭐⭐⭐⭐⭐ |
+| Glowing/Rich UI | Shaders | react-native-skia | ⭐⭐⭐⭐ |
+| Animated Icons | JSON | lottie-react-native | ⭐⭐⭐⭐ |
+| Full Backgrounds | WebP | expo-image | ⭐⭐⭐ |
+Summary of the "Correct Way":
+ * Stop using .png or .jpg for icons.
+ * Vectorize your AI art into .svg.
+ * Enhance the SVGs with react-native-skia for that "visually rich" feel (shadows, glows, gradients).
+Would you like me to generate a "Skia Glow" code snippet that you can drop into Replit to see how it looks compared to your current images?

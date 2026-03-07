@@ -8,6 +8,7 @@ import {
   Platform,
   Animated,
   Dimensions,
+  Modal,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image as ExpoImage } from "expo-image";
@@ -17,7 +18,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import moment from "moment-timezone";
 import { useUser } from "@/context/UserContext";
-import { getDualPanchangam, getUpcomingFestivals } from "@/lib/PanchangEngine";
+import { getDualPanchangam, getUpcomingFestivals, getFestivalsForMonth } from "@/lib/PanchangEngine";
 import Colors from "@/constants/colors";
 
 const HEADER_ART    = require("@/assets/images/header_art.png");
@@ -310,6 +311,155 @@ function BorderFrame({ contentTop, bottomPad }: { contentTop: number; bottomPad:
   );
 }
 
+// ── Date Picker Modal ─────────────────────────────────────────────────────────
+const MONTH_NAMES = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December",
+];
+const DOW_HEADERS = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+
+// Build week-rows from firstDow offset and total days in month
+function buildCalendarWeeks(firstDow: number, daysInMon: number): Array<Array<number | null>> {
+  const rows: Array<Array<number | null>> = [];
+  let row: Array<number | null> = Array(firstDow).fill(null);
+  for (let d = 1; d <= daysInMon; d++) {
+    row.push(d);
+    if (row.length === 7) { rows.push(row); row = []; }
+  }
+  if (row.length > 0) {
+    while (row.length < 7) row.push(null);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function DatePickerModal({
+  visible, selected, onClose, onSelect,
+}: {
+  visible: boolean; selected: Date; onClose: () => void; onSelect: (d: Date) => void;
+}) {
+  const [vy, setVy] = useState(selected.getFullYear());
+  const [vm, setVm] = useState(selected.getMonth()); // 0-indexed
+
+  // Reset calendar view to the selected date whenever modal opens
+  useEffect(() => {
+    if (visible) {
+      setVy(selected.getFullYear());
+      setVm(selected.getMonth());
+    }
+  }, [visible, selected]);
+
+  const today    = new Date();
+  const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+  const selKey   = `${selected.getFullYear()}-${selected.getMonth()}-${selected.getDate()}`;
+
+  // Build festival lookup for this month
+  const monthFests = getFestivalsForMonth(vy, vm + 1);
+  const festByDay: Record<number, boolean> = {};
+  monthFests.forEach(f => {
+    const d = parseInt(f.date.split("-")[2], 10);
+    festByDay[d] = true;
+  });
+
+  const firstDow  = new Date(vy, vm, 1).getDay();
+  const daysInMon = new Date(vy, vm + 1, 0).getDate();
+  const weeks     = buildCalendarWeeks(firstDow, daysInMon);
+
+  const prevMonth = () => {
+    if (vm === 0) { setVm(11); setVy(y => y - 1); }
+    else setVm(m => m - 1);
+  };
+  const nextMonth = () => {
+    if (vm === 11) { setVm(0); setVy(y => y + 1); }
+    else setVm(m => m + 1);
+  };
+
+  if (!visible) return null;
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={dp.backdrop}>
+        <TouchableOpacity style={StyleSheet.absoluteFill} onPress={onClose} activeOpacity={1} />
+        <View style={dp.sheet}>
+          {/* Title + close */}
+          <View style={dp.sheetHeader}>
+            <Text style={dp.sheetTitle}>తేదీ ఎంచుకోండి</Text>
+            <TouchableOpacity onPress={onClose}>
+              <Ionicons name="close" size={20} color={Colors.gold} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Year row */}
+          <View style={dp.yearRow}>
+            <TouchableOpacity style={dp.yBtn} onPress={() => setVy(y => y - 1)}>
+              <Ionicons name="chevron-back" size={14} color="rgba(212,175,55,0.65)" />
+            </TouchableOpacity>
+            <Text style={dp.yearTxt}>{vy}</Text>
+            <TouchableOpacity style={dp.yBtn} onPress={() => setVy(y => y + 1)}>
+              <Ionicons name="chevron-forward" size={14} color="rgba(212,175,55,0.65)" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Month navigation */}
+          <View style={dp.navRow}>
+            <TouchableOpacity style={dp.navBtn} onPress={prevMonth}>
+              <Ionicons name="chevron-back" size={20} color={Colors.gold} />
+            </TouchableOpacity>
+            <Text style={dp.navMonth}>{MONTH_NAMES[vm].toUpperCase()}</Text>
+            <TouchableOpacity style={dp.navBtn} onPress={nextMonth}>
+              <Ionicons name="chevron-forward" size={20} color={Colors.gold} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Day-of-week headers */}
+          <View style={dp.weekRow}>
+            {DOW_HEADERS.map(d => (
+              <Text key={d} style={dp.dowTxt}>{d}</Text>
+            ))}
+          </View>
+
+          {/* Calendar grid — one View per week row, flex-based (no %widths) */}
+          {weeks.map((week, wi) => (
+            <View key={wi} style={dp.weekRow}>
+              {week.map((day, ci) => {
+                if (day === null) return <View key={ci} style={dp.cell} />;
+                const cellKey = `${vy}-${vm}-${day}`;
+                const isToday = cellKey === todayKey;
+                const isSel   = cellKey === selKey;
+                return (
+                  <TouchableOpacity
+                    key={ci}
+                    style={[dp.cell, isSel && dp.cellSel, isToday && !isSel && dp.cellToday]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      onSelect(new Date(vy, vm, day));
+                      onClose();
+                    }}
+                  >
+                    <Text style={[dp.dayNum, isSel && dp.dayNumSel, isToday && !isSel && dp.dayNumToday]}>
+                      {day}
+                    </Text>
+                    {festByDay[day] && <View style={dp.festDot} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ))}
+
+          {/* Jump to today */}
+          <TouchableOpacity style={dp.todayBtn} onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            onSelect(new Date());
+            onClose();
+          }}>
+            <Text style={dp.todayTxt}>ఈ రోజు</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 function GoldDivider() {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", marginVertical: 3 }}>
@@ -343,17 +493,19 @@ const lc = StyleSheet.create({
 // ── Main Screen ───────────────────────────────────────────────────────────────
 export default function HomeScreen() {
   const { localObserver, homeObserver, loading } = useUser();
-  const [dualData, setDualData] = useState<any>(null);
-  const [nextFest, setNextFest] = useState<any>(null);
-  const [isMuted, setIsMuted]   = useState(true);
+  const [dualData, setDualData]       = useState<any>(null);
+  const [nextFest, setNextFest]       = useState<any>(null);
+  const [isMuted, setIsMuted]         = useState(true);
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const insets  = useSafeAreaInsets();
 
-  const loadData = useCallback(() => {
+  const loadData = useCallback((forDate: Date = selectedDate) => {
     if (!localObserver) return;
-    const data = getDualPanchangam(new Date(), localObserver, homeObserver);
+    const data = getDualPanchangam(forDate, localObserver, homeObserver);
     setDualData(data);
     setNextFest((getUpcomingFestivals(1) || [])[0] || null);
-  }, [localObserver, homeObserver]);
+  }, [localObserver, homeObserver, selectedDate]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -427,10 +579,16 @@ export default function HomeScreen() {
                 }}>
                   <Ionicons name={isMuted ? "volume-mute" : "volume-high"} size={14} color={Colors.gold} />
                 </TouchableOpacity>
-                <View style={s.dateBadge}>
-                  <Text style={s.dateDay}>{moment().format("DD")}</Text>
-                  <Text style={s.dateMon}>{moment().format("MMM").toUpperCase()}</Text>
-                </View>
+                <TouchableOpacity style={s.dateBadge} onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setShowDatePicker(true);
+                }}>
+                  <Text style={s.dateDay}>{moment(selectedDate).format("DD")}</Text>
+                  <Text style={s.dateMon}>{moment(selectedDate).format("MMM").toUpperCase()}</Text>
+                  <View style={s.datePick}>
+                    <Ionicons name="calendar-outline" size={7} color="rgba(212,175,55,0.65)" />
+                  </View>
+                </TouchableOpacity>
               </View>
             </View>
           </LinearGradient>
@@ -457,13 +615,7 @@ export default function HomeScreen() {
           {/* Thin gold separator */}
           <View style={s.miniDiv} />
 
-          {/* Row 2: date + masam */}
-          <Text style={s.dateRow} allowFontScaling={false}>
-            {moment(p.date).format("DD MMMM YYYY")}
-            {p.masam ? <Text style={s.masamTxt}>  ·  {p.masam}</Text> : null}
-          </Text>
-
-          {/* Row 3: tiny moon + tithi name + end time */}
+          {/* Row 2: tithi + paksha end-time */}
           <View style={s.tithiRow}>
             <TinyMoon tithiIdx={tithiIdx} />
             <Text style={s.tithiName} allowFontScaling={false}>{p.tithi.name}</Text>
@@ -471,17 +623,12 @@ export default function HomeScreen() {
               <Text style={s.tithiEnd} allowFontScaling={false}>{p.tithi.endsAt} వరకు</Text>
             )}
           </View>
+
+          {/* Row 3: compact cultural context (replaces old date+masam row) */}
+          <Text style={s.cultureTxt} numberOfLines={1} allowFontScaling={false}>
+            {[p.samvatsara, p.masam, p.ayanam, p.rithu].filter(Boolean).join("  ·  ")}
+          </Text>
         </GradPanel>
-
-        <GoldDivider />
-
-        {/* ── Cultural context strip ── */}
-        <CultureStrip
-          samvatsara={p.samvatsara}
-          masam={p.masam}
-          ayanam={p.ayanam}
-          rithu={p.rithu}
-        />
 
         <GoldDivider />
 
@@ -495,15 +642,6 @@ export default function HomeScreen() {
               sub={p.yoga.endsAt !== "—" ? `${p.yoga.endsAt} వరకు` : undefined} />
             <VDiv />
             <LimbCell lbl="కరణం" val={p.karana.name} />
-          </View>
-          <View style={s.hDiv} />
-          <View style={s.limbRow}>
-            <LimbCell lbl="తిథి" val={p.tithi.name}
-              sub={p.tithi.endsAt !== "—" ? `${p.tithi.endsAt} వరకు` : undefined} />
-            <VDiv />
-            <LimbCell lbl="వారం" val={p.vara.name} />
-            <VDiv />
-            <LimbCell lbl="మాసం" val={p.masam || "—"} />
           </View>
         </GradPanel>
 
@@ -537,9 +675,10 @@ export default function HomeScreen() {
           <Text style={[s.timesHd, s.timesHdBad]}>అశుభ సమయములు</Text>
           <View style={s.timeCells}>
             {[
-              { lbl: "రాహు కాలం",    val: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` },
-              { lbl: "యమగండం",      val: `${ina.yamagandam.start}–${ina.yamagandam.end}` },
-              { lbl: "గులిక కాలం",  val: `${ina.gulikaKaal.start}–${ina.gulikaKaal.end}` },
+              { lbl: "రాహు కాలం",   val: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` },
+              { lbl: "యమగండం",     val: `${ina.yamagandam.start}–${ina.yamagandam.end}` },
+              { lbl: "గులిక కాలం", val: `${ina.gulikaKaal.start}–${ina.gulikaKaal.end}` },
+              ...(local.varjyam ? [{ lbl: "వర్జ్యం", val: `${local.varjyam.start}–${local.varjyam.end}` }] : []),
             ].map(({ lbl, val }) => (
               <View key={lbl} style={[s.timeChip, s.timeChipBad]}>
                 <Text style={[s.chipLbl, s.chipLblBad]}>{lbl}</Text>
@@ -567,6 +706,17 @@ export default function HomeScreen() {
 
       {/* ── Decorative border frame — pure overlay, zero layout impact ── */}
       <BorderFrame contentTop={topPad + 86} bottomPad={bottomPad} />
+
+      {/* ── Date picker modal ── */}
+      <DatePickerModal
+        visible={showDatePicker}
+        selected={selectedDate}
+        onClose={() => setShowDatePicker(false)}
+        onSelect={(d) => {
+          setSelectedDate(d);
+          loadData(d);
+        }}
+      />
     </View>
   );
 }
@@ -593,6 +743,7 @@ const s = StyleSheet.create({
                    borderWidth: 1.5, borderColor: Colors.gold, justifyContent: "center", alignItems: "center" },
   dateDay:       { fontFamily: F.ui800, fontSize: 15, color: Colors.gold, lineHeight: 17 },
   dateMon:       { fontFamily: F.ui600, fontSize: 8, color: "rgba(255,215,0,0.65)" },
+  datePick:      { alignItems: "center", marginTop: 1 },
 
   content:  { flex: 1, paddingHorizontal: 9, paddingTop: 4, justifyContent: "space-between" },
 
@@ -613,6 +764,8 @@ const s = StyleSheet.create({
   tithiRow:  { flexDirection: "row", alignItems: "center", gap: 8 },
   tithiName: { fontFamily: F.te600, fontSize: 14, color: "#FFE870", includeFontPadding: false, lineHeight: 17 },
   tithiEnd:  { fontFamily: F.te400, fontSize: 9.5, color: "rgba(255,185,100,0.6)", includeFontPadding: false, lineHeight: 12 },
+  cultureTxt:{ fontFamily: F.te400, fontSize: 10, color: "rgba(255,195,120,0.60)",
+               includeFontPadding: false, lineHeight: 13, marginTop: 5 },
 
   // ── Limb panel
   limbPanel: { overflow: "hidden" },
@@ -642,4 +795,50 @@ const s = StyleSheet.create({
                   includeFontPadding: false, lineHeight: 17 },
   festBadge:    { backgroundColor: Colors.maroon, borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3 },
   festBadgeTxt: { fontFamily: F.ui600, fontSize: 9, color: Colors.gold },
+});
+
+// ── Date Picker styles ─────────────────────────────────────────────────────────
+const dp = StyleSheet.create({
+  backdrop:   { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.78)",
+                justifyContent: "center", alignItems: "center" },
+  sheet:      { backgroundColor: "#140303", borderWidth: 1.5,
+                borderColor: "rgba(212,175,55,0.55)", borderRadius: 14,
+                padding: 16, width: 308, zIndex: 1 },
+  sheetHeader:{ flexDirection: "row", justifyContent: "space-between",
+                alignItems: "center", marginBottom: 8 },
+  sheetTitle: { fontFamily: F.te600, fontSize: 14, color: Colors.gold,
+                includeFontPadding: false },
+
+  yearRow:    { flexDirection: "row", alignItems: "center",
+                justifyContent: "center", gap: 6, marginBottom: 2 },
+  yBtn:       { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
+  yearTxt:    { fontFamily: F.ui600, fontSize: 11, color: "rgba(255,215,0,0.55)",
+                letterSpacing: 2, minWidth: 42, textAlign: "center" },
+
+  navRow:     { flexDirection: "row", alignItems: "center", marginBottom: 10 },
+  navBtn:     { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  navMonth:   { flex: 1, textAlign: "center", fontFamily: F.display, fontSize: 22,
+                color: Colors.gold, includeFontPadding: false, lineHeight: 26 },
+
+  // Each row (header + week rows) is a flex row; each cell gets flex:1
+  weekRow:    { flexDirection: "row", marginBottom: 2 },
+  dowTxt:     { flex: 1, textAlign: "center", fontFamily: F.ui600,
+                fontSize: 10, color: "rgba(255,215,0,0.45)", letterSpacing: 0.3,
+                paddingVertical: 4 },
+
+  cell:       { flex: 1, aspectRatio: 1, alignItems: "center", justifyContent: "center" },
+  cellSel:    { backgroundColor: Colors.gold, borderRadius: 22 },
+  cellToday:  { borderWidth: 1, borderColor: Colors.gold, borderRadius: 22 },
+  dayNum:     { fontFamily: F.ui600, fontSize: 13, color: "rgba(255,225,175,0.80)" },
+  dayNumSel:  { color: "#140303", fontFamily: F.ui700 },
+  dayNumToday:{ color: Colors.gold },
+  festDot:    { width: 4, height: 4, borderRadius: 2,
+                backgroundColor: Colors.gold, opacity: 0.75, marginTop: 1 },
+
+  todayBtn:   { marginTop: 12, alignSelf: "center",
+                backgroundColor: "rgba(212,175,55,0.10)", borderWidth: 1,
+                borderColor: "rgba(212,175,55,0.45)", borderRadius: 8,
+                paddingHorizontal: 28, paddingVertical: 7 },
+  todayTxt:   { fontFamily: F.te600, fontSize: 12, color: Colors.gold,
+                includeFontPadding: false },
 });

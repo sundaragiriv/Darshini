@@ -163,7 +163,7 @@ function SkyPanel({ sunrise, sunset, srH, ssH }: { sunrise: string; sunset: stri
   const sky = getSky(now, srH, ssH);
   return (
     <LinearGradient colors={sky.c} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={[PANEL, { paddingVertical: 6 }]}>
+      style={[gp.base, { paddingVertical: 6 }]}>
       <View style={sk.row}>
         <View style={sk.col}>
           <MaterialCommunityIcons name="weather-sunset-up" size={18} color="#FFB84A" />
@@ -193,14 +193,60 @@ const sk = StyleSheet.create({
   skyLbl: { fontFamily: F.te600, fontSize: 9, color: "rgba(255,225,150,0.65)", includeFontPadding: false, lineHeight: 12 },
 });
 
-// ── Shared ────────────────────────────────────────────────────────────────────
-const PANEL_BASE = {
-  backgroundColor: "rgba(8,2,2,0.87)",
-  borderWidth: 1,
-  borderColor: "rgba(212,175,55,0.25)",
-  borderRadius: 10,
-};
-const PANEL = PANEL_BASE as any;
+// ── Gradient panel (all data cards) ──────────────────────────────────────────
+// Mimics the deity icon's deep 3-stop gradient — subtle center lift
+const GRAD_PANEL_COLORS = [
+  "rgba(24,5,2,0.93)", "rgba(14,3,1,0.89)", "rgba(22,5,2,0.93)",
+] as const;
+
+function GradPanel({ style, children }: { style?: any; children: React.ReactNode }) {
+  return (
+    <LinearGradient
+      colors={GRAD_PANEL_COLORS}
+      start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      style={[gp.base, style]}
+    >
+      {children}
+    </LinearGradient>
+  );
+}
+const gp = StyleSheet.create({
+  base: { borderWidth: 1, borderColor: "rgba(212,175,55,0.28)", borderRadius: 10 },
+});
+
+// ── Culture strip (Samvatsara · Masam · Ayanam · Rithu) ───────────────────────
+function CultureStrip({ samvatsara, masam, ayanam, rithu }: {
+  samvatsara: string; masam: string; ayanam: string; rithu: string;
+}) {
+  const items = [
+    { lbl: "సంవత్సరం", val: samvatsara },
+    { lbl: "మాసం",     val: masam      },
+    { lbl: "అయనం",     val: ayanam     },
+    { lbl: "ఋతువు",    val: rithu      },
+  ];
+  return (
+    <GradPanel style={cu.strip}>
+      {items.map((item, i) => (
+        <React.Fragment key={item.lbl}>
+          {i > 0 && <View style={cu.vdiv} />}
+          <View style={cu.cell}>
+            <Text style={cu.lbl}>{item.lbl}</Text>
+            <Text style={cu.val} numberOfLines={1} adjustsFontSizeToFit>{item.val}</Text>
+          </View>
+        </React.Fragment>
+      ))}
+    </GradPanel>
+  );
+}
+const cu = StyleSheet.create({
+  strip: { flexDirection: "row", paddingVertical: 7 },
+  cell:  { flex: 1, alignItems: "center", paddingHorizontal: 2 },
+  vdiv:  { width: 1, backgroundColor: "rgba(212,175,55,0.18)", alignSelf: "stretch" },
+  lbl:   { fontFamily: F.te600, fontSize: 8, color: "rgba(255,215,0,0.52)", letterSpacing: 0.2,
+           includeFontPadding: false, lineHeight: 10, textAlign: "center" },
+  val:   { fontFamily: F.te700, fontSize: 13, color: "#FFE870", marginTop: 2,
+           includeFontPadding: false, lineHeight: 16, textAlign: "center" },
+});
 
 function GoldDivider() {
   return (
@@ -333,7 +379,7 @@ export default function HomeScreen() {
       <View style={[s.content, { paddingBottom: bottomPad + 2 }]}>
 
         {/* ── Vara / Tithi card ── */}
-        <View style={[PANEL, s.varaCard]}>
+        <GradPanel style={s.varaCard}>
           {/* Row 1: icon + vara name + paksha pill */}
           <View style={s.varaRow1}>
             <VaraDeityIcon idx={varaIdx} size={52} />
@@ -363,12 +409,22 @@ export default function HomeScreen() {
               <Text style={s.tithiEnd} allowFontScaling={false}>{p.tithi.endsAt} వరకు</Text>
             )}
           </View>
-        </View>
+        </GradPanel>
+
+        <GoldDivider />
+
+        {/* ── Cultural context strip ── */}
+        <CultureStrip
+          samvatsara={p.samvatsara}
+          masam={p.masam}
+          ayanam={p.ayanam}
+          rithu={p.rithu}
+        />
 
         <GoldDivider />
 
         {/* ── Pancha limbs 3×2 ── */}
-        <View style={[PANEL, s.limbPanel]}>
+        <GradPanel style={s.limbPanel}>
           <View style={s.limbRow}>
             <LimbCell lbl="నక్షత్రం" val={p.nakshatra.name}
               sub={p.nakshatra.endsAt !== "—" ? `${p.nakshatra.endsAt} వరకు` : undefined} />
@@ -387,7 +443,7 @@ export default function HomeScreen() {
             <VDiv />
             <LimbCell lbl="మాసం" val={p.masam || "—"} />
           </View>
-        </View>
+        </GradPanel>
 
         <GoldDivider />
 
@@ -397,7 +453,7 @@ export default function HomeScreen() {
         <GoldDivider />
 
         {/* ── Times panel ── */}
-        <View style={[PANEL, s.timesPanel]}>
+        <GradPanel style={s.timesPanel}>
           <ExpoImage source={DIYA_ICON} placeholder={{ blurhash: DIYA_BLURHASH }}
             contentFit="contain" transition={200} style={s.diyaImg} />
           <View style={{ flex: 1 }}>
@@ -429,19 +485,19 @@ export default function HomeScreen() {
               ))}
             </View>
           </View>
-        </View>
+        </GradPanel>
 
         {/* ── Festival strip ── */}
         {nextFest && (
           <>
             <GoldDivider />
-            <View style={[PANEL, s.festPanel]}>
+            <GradPanel style={s.festPanel}>
               <MaterialCommunityIcons name="star-four-points" size={13} color={Colors.gold} />
               <Text style={s.festName} numberOfLines={1}>{nextFest.name}</Text>
               <View style={s.festBadge}>
                 <Text style={s.festBadgeTxt}>{festLabel}</Text>
               </View>
-            </View>
+            </GradPanel>
           </>
         )}
 
@@ -516,8 +572,7 @@ const s = StyleSheet.create({
 
   // ── Festival
   festPanel:    { flexDirection: "row", alignItems: "center", gap: 8,
-                  paddingHorizontal: 11, paddingVertical: 7,
-                  backgroundColor: "rgba(22,6,0,0.92)", borderColor: "rgba(212,175,55,0.40)" },
+                  paddingHorizontal: 11, paddingVertical: 7 },
   festName:     { flex: 1, fontFamily: F.te600, fontSize: 13.5, color: "#FFE870",
                   includeFontPadding: false, lineHeight: 17 },
   festBadge:    { backgroundColor: Colors.maroon, borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3 },

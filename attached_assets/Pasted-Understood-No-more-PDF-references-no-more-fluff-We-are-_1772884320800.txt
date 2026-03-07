@@ -1,0 +1,32 @@
+Understood. No more PDF references, no more fluff. We are focusing strictly on a Single-Screen, No-Scroll "Dina Darshini" (Daily View) mobile app designed for maximum visual richness and high-density information.
+The "Dina Darshini" Architecture
+The goal is a Viewport-Locked layout where everything is accessible without a single swipe.
+1. The Header: Context & Control
+ * Top Left: A high-contrast, bold Samvatsara Label (e.g., Parabhava Nama Samvatsaram).
+ * Top Right: A Language Toggle Slider (Telugu ↔ English). This is a slim, gold-bezel pill with a subtle metallic shine.
+ * Background: A deep Vermillion (#800000) to Burnt Saffron (#A52A2A) radial gradient that starts from the center to draw eyes to the data.
+2. The Core "Panchangam Manuscript" (Central 60%)
+This area is designed for "Fuller Text"—massive typography that feels heavy and traditional.
+ * The Big Three: * Tithi (తిథి) * Nakshatra (నక్షత్రం)
+   * Vara (వారం)
+ * Typography Specs: Use a display font like Suranna. Set includeFontPadding: false and lineHeight to 1.1. This forces the Telugu characters to sit tight and "Full," filling the horizontal width of the screen.
+ * Visual Polish: Each name is rendered in Temple Gold (#D4AF37) with a "Simple Shine"—a diagonal white-to-transparent gradient overlay that makes the text look metallic.
+3. The "Solar-Lunar" Cycle Bar
+Instead of a list, we use two distinct, high-quality icon groupings to indicate Pagalu (Day) and Rathri (Night).
+ * Pagalu (Day) Icon: A radiant gold Sun with a Dharma Chakra center. Next to it: Sunrise and Abhijit Muhurtham.
+ * Rathri (Night) Icon: A silver crescent Moon with a glowing orange Diya (oil lamp). Next to it: Sunset, Rahu Kalam, and Varjyam.
+ * Innovation: If a specific time (like Varjyam) occurs after sunset, the Rathri Icon automatically replaces the standard text to provide an instant visual cue.
+4. The "Intelligent" Bottom Footer
+A row of three fixed-width, glassmorphic buttons that act as portals to other information without leaving the single-screen context:
+ * Sankalpam: Opens a semi-transparent overlay for daily prayers.
+ * Subha Muhurtham: A quick-access link to auspicious dates.
+ * Maasamu: A link to the monthly grid.
+UX/UI Refinement Specs
+| Element | The "Richness" Execution |
+|---|---|
+| Card Borders | Use a Double-Gold-Line Border (0.5px and 1.5px) around the main data cluster to simulate an ancient palm-leaf manuscript. |
+| Glow Effects | Apply a soft shadowOpacity: 0.4 and shadowRadius: 10 in a gold hue to the primary Tithi name so it "pops" off the screen. |
+| Icons | Use 3D-rendered SVG paths for the Sun and Moon. They should have a subtle "breathing" animation (0.98 to 1.02 scale loop). |
+| Zero-Scroll Logic | Use flex: 1 on the main container and fixed percentages for each row (Header: 10%, Core: 55%, Icons: 20%, Footer: 15%). |
+Next Technical Step for Replit/Claude
+I can provide the specific React Native Flexbox stylesheet that locks these proportions and applies the includeFontPadding: false logic across both English and Telugu views. Shall I generate that code for your UI layer?

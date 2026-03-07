@@ -238,15 +238,15 @@ const lb = StyleSheet.create({
   card:  { flex: 1, backgroundColor: "rgba(18,3,1,0.93)", borderWidth: 1,
            borderColor: "rgba(212,175,55,0.30)", borderRadius: 9,
            alignItems: "center", justifyContent: "center",
-           paddingVertical: 14, paddingHorizontal: 5, overflow: "hidden" },
+           paddingVertical: 5, paddingHorizontal: 3, overflow: "hidden" },
   shine: { position: "absolute", top: 0, left: 0, right: 0, height: 1.5,
            backgroundColor: "rgba(255,245,180,0.38)" },
-  lbl:   { fontFamily: F.te600, fontSize: 9.5, color: "rgba(255,215,0,0.52)",
-           letterSpacing: 0.3, includeFontPadding: false, lineHeight: 13, textAlign: "center", marginTop: 2 },
-  val:   { fontFamily: F.display, fontSize: 24, color: "#FFE870", marginTop: 3,
-           includeFontPadding: false, textAlign: "center", lineHeight: 29 },
-  sub:   { fontFamily: F.te400, fontSize: 10, color: "rgba(255,195,90,0.58)", marginTop: 3,
-           includeFontPadding: false, lineHeight: 13, textAlign: "center" },
+  lbl:   { fontFamily: F.te600, fontSize: 7.5, color: "rgba(255,215,0,0.45)",
+           letterSpacing: 0.2, includeFontPadding: false, lineHeight: 10, textAlign: "center" },
+  val:   { fontFamily: F.display, fontSize: 30, color: "#FFE870", marginTop: 1,
+           includeFontPadding: false, textAlign: "center", lineHeight: 34 },
+  sub:   { fontFamily: F.te400, fontSize: 9.5, color: "rgba(255,195,90,0.60)", marginTop: 1,
+           includeFontPadding: false, lineHeight: 12, textAlign: "center" },
 });
 
 // ── Sankalpam Modal ───────────────────────────────────────────────────────────
@@ -732,7 +732,7 @@ export default function HomeScreen() {
           <View style={s.limbCol}>
             <LimbCard lbl="తిథి" val={p.tithi.name} moon={tithiIdx}
               sub={p.tithi.endsAt !== "—" ? `${p.tithi.endsAt} వరకు` : undefined} />
-            <View style={{ height: 5 }} />
+            <View style={{ height: 3 }} />
             <LimbCard lbl="నక్షత్రం" val={p.nakshatra.name}
               sub={p.nakshatra.endsAt !== "—" ? `${p.nakshatra.endsAt} వరకు` : undefined} />
           </View>
@@ -750,7 +750,7 @@ export default function HomeScreen() {
           <View style={s.limbCol}>
             <LimbCard lbl="యోగం" val={p.yoga.name}
               sub={p.yoga.endsAt !== "—" ? `${p.yoga.endsAt} వరకు` : undefined} />
-            <View style={{ height: 5 }} />
+            <View style={{ height: 3 }} />
             <LimbCard lbl="కరణం" val={p.karana.name} />
           </View>
         </View>
@@ -932,8 +932,8 @@ const s = StyleSheet.create({
   zoneB:       { flex: 1, flexDirection: "row", gap: 6 },
   limbCol:     { flex: 2, flexDirection: "column" },
   varaCenter:  { width: 94, alignItems: "center", justifyContent: "center", gap: 6 },
-  varaCenterName: { fontFamily: F.display, fontSize: 21, color: "#FFD700",
-                    includeFontPadding: false, lineHeight: 25, textAlign: "center",
+  varaCenterName: { fontFamily: F.display, fontSize: 24, color: "#FFD700",
+                    includeFontPadding: false, lineHeight: 28, textAlign: "center",
                     textShadowColor: "rgba(212,175,55,0.35)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
   pakshaPill:  { backgroundColor: "rgba(212,175,55,0.16)", borderWidth: 1,
                  borderColor: "rgba(212,175,55,0.55)", borderRadius: 8,

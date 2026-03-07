@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image as ExpoImage } from "expo-image";
-import { Svg, Circle, Path, Line, G, Ellipse } from "react-native-svg";
 import BackgroundVideo from "@/components/BackgroundVideo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -38,134 +37,64 @@ const F = {
 };
 
 // ── Vara deity data ───────────────────────────────────────────────────────────
+// icon: single MaterialCommunityIcons name — one clear symbol per deity
 const VARA_DATA: Record<number, {
-  name: string; letter: string;
+  name: string;
+  icon: string;
   colors: readonly [string, string, string];
   fg: string;
+  shine: string;   // glass highlight tint
 }> = {
-  0: { name: "సూర్యుడు",    letter: "సూ", colors: ["#8C2800","#C84000","#E86020"] as const, fg: "#FFE8A0" },
-  1: { name: "శివుడు",      letter: "శి", colors: ["#0C1860","#142888","#1E3CAA"] as const, fg: "#CCD8FF" },
-  2: { name: "హనుమంతుడు",  letter: "హ",  colors: ["#680800","#980E00","#C82010"] as const, fg: "#FFD0B0" },
-  3: { name: "విష్ణువు",    letter: "వి", colors: ["#093418","#105228","#186C38"] as const, fg: "#A8F0C0" },
-  4: { name: "బృహస్పతి",   letter: "బృ", colors: ["#663000","#9C4800","#D06800"] as const, fg: "#FFE8A0" },
-  5: { name: "లక్ష్మీదేవి",  letter: "ల",  colors: ["#5A0034","#8A0852","#BE1472"] as const, fg: "#FFD0EC" },
-  6: { name: "శనిదేవుడు",   letter: "శ",  colors: ["#07070F","#101022","#181832"] as const, fg: "#98A8CC" },
+  0: { name: "సూర్యుడు",    icon: "white-balance-sunny",   colors: ["#7A2000","#B83800","#E05818"] as const, fg: "#FFEAA0", shine: "rgba(255,220,100,0.18)" },
+  1: { name: "శివుడు",      icon: "moon-waxing-crescent",  colors: ["#0A1658","#122280","#1A30A8"] as const, fg: "#C8DAFF", shine: "rgba(180,200,255,0.15)" },
+  2: { name: "హనుమంతుడు",  icon: "fire",                  colors: ["#5C0600","#8C0C00","#BC1C08"] as const, fg: "#FFD0A8", shine: "rgba(255,140,80,0.18)"  },
+  3: { name: "విష్ణువు",    icon: "circle-slice-8",        colors: ["#082E16","#0E4A22","#166030"] as const, fg: "#A0F0B8", shine: "rgba(100,230,140,0.16)" },
+  4: { name: "బృహస్పతి",   icon: "lightning-bolt",        colors: ["#5C2A00","#8C4200","#C06000"] as const, fg: "#FFE8A0", shine: "rgba(255,210,80,0.18)"  },
+  5: { name: "లక్ష్మీదేవి",  icon: "flower-tulip",          colors: ["#500030","#7E0848","#AE1268"] as const, fg: "#FFD0E8", shine: "rgba(255,160,210,0.18)" },
+  6: { name: "శనిదేవుడు",   icon: "weather-night",         colors: ["#060610","#0E0E20","#161630"] as const, fg: "#90A8D0", shine: "rgba(130,160,220,0.13)" },
 };
 
-// ── SVG deity symbol (14×14 viewBox inside the badge) ────────────────────────
-function DeityBadgeSVG({ idx, color, bg }: { idx: number; color: string; bg: string }) {
-  switch (idx) {
-    case 0: // Sun — disc + 8 rays
-      return (
-        <Svg width={14} height={14} viewBox="0 0 14 14">
-          <Circle cx={7} cy={7} r={2.4} fill={color} />
-          {[0, 45, 90, 135].map(d => (
-            <G key={d} transform={`rotate(${d} 7 7)`}>
-              <Line x1={7} y1={0.6} x2={7} y2={3.0} stroke={color} strokeWidth={1.3} strokeLinecap="round" />
-              <Line x1={7} y1={11.0} x2={7} y2={13.4} stroke={color} strokeWidth={1.3} strokeLinecap="round" />
-            </G>
-          ))}
-        </Svg>
-      );
-    case 1: // Crescent — two-circle trick
-      return (
-        <Svg width={14} height={14} viewBox="0 0 14 14">
-          <Circle cx={5.8} cy={7} r={5.4} fill={color} />
-          <Circle cx={8.0} cy={6.2} r={4.0} fill={bg} />
-        </Svg>
-      );
-    case 2: // Gada mace — sphere on stick
-      return (
-        <Svg width={14} height={14} viewBox="0 0 14 14">
-          <Circle cx={7} cy={4.2} r={3.0} fill={color} />
-          <Path d="M 7 7.2 L 7 13.4" stroke={color} strokeWidth={2.2} strokeLinecap="round" />
-        </Svg>
-      );
-    case 3: // Sudarshana Chakra — wheel + 8 spokes
-      return (
-        <Svg width={14} height={14} viewBox="0 0 14 14">
-          <Circle cx={7} cy={7} r={5.6} fill="none" stroke={color} strokeWidth={1.0} />
-          <Circle cx={7} cy={7} r={1.8} fill={color} />
-          {[0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5].map(d => {
-            const r = (d * Math.PI) / 180;
-            return <Line key={d}
-              x1={7 + 1.8 * Math.cos(r)} y1={7 + 1.8 * Math.sin(r)}
-              x2={7 + 5.6 * Math.cos(r)} y2={7 + 5.6 * Math.sin(r)}
-              stroke={color} strokeWidth={0.7} />;
-          })}
-        </Svg>
-      );
-    case 4: // Lotus 6-petal
-      return (
-        <Svg width={14} height={14} viewBox="0 0 14 14">
-          <G transform="translate(7 7)">
-            {[0, 60, 120, 180, 240, 300].map(d => (
-              <G key={d} transform={`rotate(${d})`}>
-                <Ellipse cx={0} cy={-3.6} rx={1.3} ry={2.4} fill={color} opacity={0.9} />
-              </G>
-            ))}
-            <Circle cx={0} cy={0} r={1.5} fill={color} />
-          </G>
-        </Svg>
-      );
-    case 5: // Lotus 8-petal (Lakshmi)
-      return (
-        <Svg width={14} height={14} viewBox="0 0 14 14">
-          <G transform="translate(7 7)">
-            {[0, 45, 90, 135, 180, 225, 270, 315].map(d => (
-              <G key={d} transform={`rotate(${d})`}>
-                <Ellipse cx={0} cy={-3.2} rx={1.1} ry={2.1} fill={color} opacity={0.72} />
-              </G>
-            ))}
-            {[22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(d => (
-              <G key={d} transform={`rotate(${d})`}>
-                <Ellipse cx={0} cy={-1.8} rx={0.9} ry={1.5} fill={color} opacity={0.95} />
-              </G>
-            ))}
-            <Circle cx={0} cy={0} r={1.4} fill={color} />
-          </G>
-        </Svg>
-      );
-    case 6: // Ringed planet (Shani)
-      return (
-        <Svg width={14} height={14} viewBox="0 0 14 14">
-          <Circle cx={7} cy={7} r={3.2} fill={color} />
-          <Ellipse cx={7} cy={7} rx={6.2} ry={2.0} fill="none" stroke={color} strokeWidth={1.0}
-            transform="rotate(-22 7 7)" />
-        </Svg>
-      );
-    default:
-      return <Svg width={14} height={14} viewBox="0 0 14 14"><Circle cx={7} cy={7} r={5} fill={color} /></Svg>;
-  }
-}
+// ── Enriched deity icon ───────────────────────────────────────────────────────
+// Design: deep gradient circle + glass shine arc + icon with subtle drop shadow
+function VaraDeityIcon({ idx, size = 52 }: { idx: number; size?: number }) {
+  const d      = VARA_DATA[idx] ?? VARA_DATA[0];
+  const iSize  = Math.round(size * 0.50);   // icon takes 50% of circle
+  const shineW = size * 0.54;
+  const shineH = size * 0.28;
 
-// ── Deity icon — 48px, crisp, no glow ring ───────────────────────────────────
-function VaraDeityIcon({ idx, size = 48 }: { idx: number; size?: number }) {
-  const d = VARA_DATA[idx] ?? VARA_DATA[0];
   return (
-    <LinearGradient colors={d.colors} start={{ x: 0.15, y: 0 }} end={{ x: 0.85, y: 1 }}
-      style={[di.circle, { width: size, height: size, borderRadius: size / 2 }]}>
-      {/* Fine inner border ring */}
-      <View style={[di.ring, { width: size - 8, height: size - 8, borderRadius: (size - 8) / 2, borderColor: d.fg + "35" }]} />
-      {/* Telugu letter */}
-      <Text style={[di.letter, { color: d.fg, fontSize: size * 0.34 }]}
-        allowFontScaling={false}>{d.letter}</Text>
-      {/* SVG symbol badge */}
-      <View style={[di.badge, { backgroundColor: d.colors[0] + "D8", borderColor: d.fg + "50" }]}>
-        <DeityBadgeSVG idx={idx} color={d.fg} bg={d.colors[0]} />
-      </View>
+    <LinearGradient
+      colors={d.colors}
+      start={{ x: 0.2, y: 0 }} end={{ x: 0.9, y: 1 }}
+      style={[di.circle, { width: size, height: size, borderRadius: size / 2 }]}
+    >
+      {/* Glass highlight — top-left arc, like iOS icon polish */}
+      <View style={[di.shine, {
+        width: shineW, height: shineH,
+        borderRadius: shineW / 2,
+        backgroundColor: d.shine,
+        top: size * 0.10, left: size * 0.10,
+      }]} />
+
+      {/* Icon: shadow copy offset for lift effect */}
+      <MaterialCommunityIcons
+        name={d.icon as any}
+        size={iSize}
+        color="rgba(0,0,0,0.30)"
+        style={{ position: "absolute", top: size / 2 - iSize / 2 + 1.5, left: size / 2 - iSize / 2 + 1.5 }}
+      />
+      {/* Icon: main, coloured */}
+      <MaterialCommunityIcons name={d.icon as any} size={iSize} color={d.fg} />
     </LinearGradient>
   );
 }
 
 const di = StyleSheet.create({
-  circle: { alignItems: "center", justifyContent: "center", overflow: "hidden",
-            borderWidth: 1.5, borderColor: "rgba(212,175,55,0.55)" },
-  ring:   { position: "absolute", borderWidth: 1, backgroundColor: "transparent" },
-  letter: { fontFamily: F.te700, textAlign: "center", includeFontPadding: false,
-            textShadowColor: "rgba(0,0,0,0.7)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
-  badge:  { position: "absolute", bottom: 3, right: 3, width: 18, height: 18, borderRadius: 9,
-            alignItems: "center", justifyContent: "center", borderWidth: 0.5 },
+  circle: {
+    alignItems: "center", justifyContent: "center", overflow: "hidden",
+    borderWidth: 1.5, borderColor: "rgba(212,175,55,0.50)",
+  },
+  shine: { position: "absolute", transform: [{ rotate: "-18deg" }] },
 });
 
 // ── Tiny inline moon phase ────────────────────────────────────────────────────

@@ -47,7 +47,11 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         if (stored) {
           const data = JSON.parse(stored);
           if (data.isPro) setIsPro(data.isPro);
-          if (data.homeObserver) setHomeObserver(data.homeObserver);
+          if (data.homeObserver) {
+            const obs = data.homeObserver;
+            const validTz = obs.tz && moment.tz.zone(obs.tz) ? obs.tz : "Asia/Kolkata";
+            setHomeObserver({ ...obs, tz: validTz });
+          }
           if (data.notifPrefs) setNotifPrefs(data.notifPrefs);
         }
       } catch (e) {
@@ -76,18 +80,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           accuracy: Location.Accuracy.Balanced,
         });
 
-        let label = "Current Location";
-        try {
-          const [geo] = await Location.reverseGeocodeAsync({
-            latitude: loc.coords.latitude,
-            longitude: loc.coords.longitude,
-          });
-          if (geo) {
-            label = [geo.city, geo.region].filter(Boolean).join(", ") || label;
-          }
-        } catch (_) {}
+        const label = "Current Location";
 
-        const tz = moment.tz.guess();
+        const guessedTz = moment.tz.guess();
+        const tz = (guessedTz && moment.tz.zone(guessedTz)) ? guessedTz : "Asia/Kolkata";
         setLocalObserver({
           lat: loc.coords.latitude,
           lng: loc.coords.longitude,

@@ -87,9 +87,13 @@ export default function CalendarScreen() {
 
   useEffect(() => {
     if (localObserver) {
-      const d = new Date(selectedYear, selectedMonth - 1, selectedDate);
-      const p = getDualPanchangam(d, localObserver);
-      setSelectedDayPanchang(p);
+      try {
+        const d = new Date(selectedYear, selectedMonth - 1, selectedDate);
+        const p = getDualPanchangam(d, localObserver);
+        setSelectedDayPanchang(p);
+      } catch (err) {
+        console.warn("Panchangam computation error:", err);
+      }
     }
   }, [selectedDate, selectedMonth, selectedYear, localObserver]);
 

@@ -671,9 +671,13 @@ export default function HomeScreen() {
 
   const loadData = useCallback((forDate: Date = selectedDate) => {
     if (!localObserver) return;
-    const data = getDualPanchangam(forDate, localObserver, homeObserver);
-    setDualData(data);
-    setNextFest((getUpcomingFestivals(1) || [])[0] || null);
+    try {
+      const data = getDualPanchangam(forDate, localObserver, homeObserver);
+      setDualData(data);
+      setNextFest((getUpcomingFestivals(1) || [])[0] || null);
+    } catch (err) {
+      console.warn("Panchangam computation error:", err);
+    }
   }, [localObserver, homeObserver, selectedDate]);
 
   useEffect(() => { loadData(); }, [loadData]);

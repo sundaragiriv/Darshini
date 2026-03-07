@@ -241,12 +241,12 @@ const lb = StyleSheet.create({
            paddingVertical: 5, paddingHorizontal: 3, overflow: "hidden" },
   shine: { position: "absolute", top: 0, left: 0, right: 0, height: 1.5,
            backgroundColor: "rgba(255,245,180,0.38)" },
-  lbl:   { fontFamily: F.te600, fontSize: 9, color: "rgba(255,215,0,0.45)",
-           letterSpacing: 0.2, includeFontPadding: false, lineHeight: 12, textAlign: "center" },
+  lbl:   { fontFamily: F.te600, fontSize: 10, color: "rgba(255,215,0,0.45)",
+           letterSpacing: 0.2, includeFontPadding: false, lineHeight: 13, textAlign: "center" },
   val:   { fontFamily: F.display, fontSize: 30, color: "#FFE870", marginTop: 1,
            includeFontPadding: false, textAlign: "center", lineHeight: 34 },
-  sub:   { fontFamily: F.te400, fontSize: 9.5, color: "rgba(255,195,90,0.60)", marginTop: 1,
-           includeFontPadding: false, lineHeight: 12, textAlign: "center" },
+  sub:   { fontFamily: F.te400, fontSize: 10, color: "rgba(255,195,90,0.60)", marginTop: 1,
+           includeFontPadding: false, lineHeight: 13, textAlign: "center" },
 });
 
 // ── Sankalpam Modal ───────────────────────────────────────────────────────────

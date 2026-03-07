@@ -9,6 +9,7 @@ import {
   Animated,
   Dimensions,
   Modal,
+  ScrollView,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image as ExpoImage } from "expo-image";
@@ -17,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import moment from "moment-timezone";
+import { router } from "expo-router";
 import { useUser } from "@/context/UserContext";
 import { getDualPanchangam, getUpcomingFestivals, getFestivalsForMonth } from "@/lib/PanchangEngine";
 import Colors from "@/constants/colors";
@@ -214,6 +216,101 @@ function GradPanel({ style, children }: { style?: any; children: React.ReactNode
 }
 const gp = StyleSheet.create({
   base: { borderWidth: 1, borderColor: "rgba(212,175,55,0.28)", borderRadius: 10 },
+});
+
+// ── Glassmorphic Limb Card ────────────────────────────────────────────────────
+// Each of the 4 secondary limbs (Tithi/Nakshatra/Yoga/Karana) lives here.
+// "Simple Shine" style: 1px gold top-edge highlight + inset glow.
+function LimbCard({ lbl, val, sub, moon }: {
+  lbl: string; val: string; sub?: string; moon?: number;
+}) {
+  return (
+    <View style={lb.card}>
+      <View style={lb.shine} />
+      {moon !== undefined && <TinyMoon tithiIdx={moon} />}
+      <Text style={lb.lbl} allowFontScaling={false}>{lbl}</Text>
+      <Text style={lb.val} numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false}>{val}</Text>
+      {sub ? <Text style={lb.sub} allowFontScaling={false}>{sub}</Text> : null}
+    </View>
+  );
+}
+const lb = StyleSheet.create({
+  card:  { flex: 1, backgroundColor: "rgba(18,3,1,0.93)", borderWidth: 1,
+           borderColor: "rgba(212,175,55,0.30)", borderRadius: 9,
+           alignItems: "center", justifyContent: "center",
+           paddingVertical: 9, paddingHorizontal: 5, overflow: "hidden" },
+  shine: { position: "absolute", top: 0, left: 0, right: 0, height: 1.5,
+           backgroundColor: "rgba(255,245,180,0.38)" },
+  lbl:   { fontFamily: F.te600, fontSize: 9, color: "rgba(255,215,0,0.50)",
+           letterSpacing: 0.3, includeFontPadding: false, lineHeight: 12, textAlign: "center", marginTop: 2 },
+  val:   { fontFamily: F.display, fontSize: 20, color: "#FFE870", marginTop: 2,
+           includeFontPadding: false, textAlign: "center", lineHeight: 24 },
+  sub:   { fontFamily: F.te400, fontSize: 9.5, color: "rgba(255,195,90,0.55)", marginTop: 2,
+           includeFontPadding: false, lineHeight: 12, textAlign: "center" },
+});
+
+// ── Sankalpam Modal ───────────────────────────────────────────────────────────
+function SankalpamModal({ visible, onClose, p, label }: {
+  visible: boolean; onClose: () => void;
+  p: any; label: string;
+}) {
+  if (!visible) return null;
+  const lines = [
+    "ఓం శ్రీ మహా గణాధిపతయే నమః | శ్రీ లక్ష్మీ నారాయణాభ్యాం నమః |",
+    "",
+    "జంబూ ద్వీపే, భరత వర్షే, భరత ఖండే,",
+    "మేరోః దక్షిణ దిగ్భాగే, కృష్ణా కావేరీ మధ్య ప్రదేశే,",
+    `${label} నగరే, అస్మిన్ వర్తమాన వ్యావహారిక`,
+    "",
+    `${p.samvatsara ?? ""} నామ సంవత్సరే,`,
+    `${p.ayanam ?? ""} కాలే, ${p.rithu ?? ""} ఋతౌ,`,
+    `${p.masam ?? ""} మాసే, ${p.tithi?.paksha ?? ""} పక్షే,`,
+    `${p.tithi?.name ?? ""} తిథౌ,`,
+    `${p.vara?.name ?? ""} వాసరే,`,
+    `${p.nakshatra?.name ?? ""} నక్షత్రే,`,
+    `${p.yoga?.name ?? ""} యోగే,`,
+    `${p.karana?.name ?? ""} కరణే,`,
+    "",
+    "శుభ కార్యం కరిష్యే |",
+  ];
+  return (
+    <Modal visible transparent animationType="fade">
+      <View style={sm.backdrop}>
+        <View style={sm.sheet}>
+          <View style={sm.shine} />
+          <Text style={sm.title} allowFontScaling={false}>సంకల్పం</Text>
+          <View style={sm.sep} />
+          <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 320 }}>
+            {lines.map((line, i) => (
+              <Text key={i} style={[sm.body, line === "" && { height: 6 }]} allowFontScaling={false}>{line}</Text>
+            ))}
+          </ScrollView>
+          <View style={sm.sep} />
+          <TouchableOpacity style={sm.closeBtn} onPress={onClose} activeOpacity={0.75}>
+            <Text style={sm.closeTxt} allowFontScaling={false}>మూసివేయి</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+const sm = StyleSheet.create({
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.82)",
+              justifyContent: "center", alignItems: "center", zIndex: 100 },
+  sheet:    { backgroundColor: "#140303", borderWidth: 1.5,
+              borderColor: "rgba(212,175,55,0.55)", borderRadius: 14,
+              padding: 18, width: 310, overflow: "hidden" },
+  shine:    { position: "absolute", top: 0, left: 0, right: 0, height: 2,
+              backgroundColor: "rgba(255,245,160,0.40)" },
+  title:    { fontFamily: F.display, fontSize: 22, color: Colors.gold, textAlign: "center",
+              includeFontPadding: false, marginBottom: 2 },
+  sep:      { height: 1, backgroundColor: "rgba(212,175,55,0.20)", marginVertical: 10 },
+  body:     { fontFamily: F.te400, fontSize: 13, color: "rgba(255,230,170,0.90)",
+              includeFontPadding: false, lineHeight: 21, textAlign: "center" },
+  closeBtn: { backgroundColor: "rgba(212,175,55,0.14)", borderWidth: 1,
+              borderColor: "rgba(212,175,55,0.45)", borderRadius: 8,
+              paddingVertical: 9, alignItems: "center", marginTop: 4 },
+  closeTxt: { fontFamily: F.te600, fontSize: 13, color: Colors.gold, includeFontPadding: false },
 });
 
 // ── Culture strip (Samvatsara · Masam · Ayanam · Rithu) ───────────────────────
@@ -503,6 +600,7 @@ export default function HomeScreen() {
   const [isMuted, setIsMuted]         = useState(true);
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showSankalpam, setShowSankalpam]   = useState(false);
   const insets  = useSafeAreaInsets();
 
   const loadData = useCallback((forDate: Date = selectedDate) => {
@@ -560,6 +658,14 @@ export default function HomeScreen() {
   const varaIdx:  number = p.vara?.index  ?? new Date().getDay();
   const tithiIdx: number = p.tithi?.index ?? 0;
 
+  // Durmuhurtham: inauspicious ~24-min period based on day of week
+  // Ghati offset from sunrise (1 ghati ≈ 24 min by convention)
+  const DURM_GHATI: Record<number, number> = { 0:17, 1:6, 2:3, 3:5, 4:7, 5:4, 6:2 };
+  const dmGhati = DURM_GHATI[varaIdx] ?? 7;
+  const dmS = srMom.clone().add(dmGhati * 24, "minutes").format("h:mm A");
+  const dmE = srMom.clone().add((dmGhati + 1) * 24, "minutes").format("h:mm A");
+
+
   return (
     <View style={s.screen}>
       <BackgroundVideo isMuted={isMuted} />
@@ -600,100 +706,165 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* ── Content panels ── */}
+      {/* ══ ZONE A — Samvatsara Header Bar ══════════════════════════════════ */}
+      <LinearGradient
+        colors={["rgba(80,40,0,0.97)","rgba(160,110,10,0.97)","rgba(80,40,0,0.97)"]}
+        start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+        style={s.samvatsaraBar}
+      >
+        <View style={s.samvatsaraShine} />
+        <Text style={s.samvatsaraName} numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false}>
+          {p.samvatsara} నామ సంవత్సరం
+        </Text>
+        <Text style={s.samvatsaraSub} allowFontScaling={false}>
+          {[p.ayanam, p.rithu].filter(Boolean).join("  ·  ")}
+        </Text>
+      </LinearGradient>
+
+      {/* ══ Zones B + C + D ══════════════════════════════════════════════════ */}
       <View style={[s.content, { paddingBottom: bottomPad + 2 }]}>
 
-        {/* ── Pancha Anga — all 5 elements in one panel ── */}
-        <GradPanel style={s.panchaCard}>
-          {/* Vara row: deity icon + vara name + paksha */}
-          <View style={s.varaRow1}>
-            <VaraDeityIcon idx={varaIdx} size={48} />
-            <View style={s.varaMid}>
-              <Text style={s.varaName} allowFontScaling={false}>{p.vara.name}</Text>
-              <Text style={s.deityName} allowFontScaling={false}>{VARA_DATA[varaIdx]?.name}</Text>
-            </View>
+        {/* ── ZONE B — Pancha Anga Manuscript ──────────────────────────────── */}
+        {/*  [Tithi  ]  [     VARA circle     ]  [ Yoga   ]                    */}
+        {/*  [Nakshtra]  [name · paksha · moon ]  [ Karana ]                   */}
+        <View style={s.zoneB}>
+          {/* Left column */}
+          <View style={s.limbCol}>
+            <LimbCard lbl="తిథి" val={p.tithi.name} moon={tithiIdx}
+              sub={p.tithi.endsAt !== "—" ? `${p.tithi.endsAt} వరకు` : undefined} />
+            <View style={{ height: 5 }} />
+            <LimbCard lbl="నక్షత్రం" val={p.nakshatra.name}
+              sub={p.nakshatra.endsAt !== "—" ? `${p.nakshatra.endsAt} వరకు` : undefined} />
+          </View>
+
+          {/* Center: embossed Vara circle */}
+          <View style={s.varaCenter}>
+            <VaraDeityIcon idx={varaIdx} size={62} />
+            <Text style={s.varaCenterName} allowFontScaling={false}>{p.vara.name}</Text>
             <View style={s.pakshaPill}>
               <Text style={s.pakshaTxt} allowFontScaling={false}>{p.tithi.paksha}</Text>
             </View>
           </View>
 
-          {/* Cultural context: samvatsara · masam · ayanam · rithu */}
-          <Text style={s.cultureTxt} numberOfLines={1} allowFontScaling={false}>
-            {[p.samvatsara, p.masam, p.ayanam, p.rithu].filter(Boolean).join("  ·  ")}
-          </Text>
-
-          {/* Separator before the 4 limbs */}
-          <View style={s.panchaSep} />
-
-          {/* Row 1: Tithi | Nakshatra */}
-          <View style={s.limbGridRow}>
-            <LimbCell lbl="తిథి" val={p.tithi.name} moon={tithiIdx}
-              sub={p.tithi.endsAt !== "—" ? `${p.tithi.endsAt} వరకు` : undefined} />
-            <VLine />
-            <LimbCell lbl="నక్షత్ర" val={p.nakshatra.name}
-              sub={p.nakshatra.endsAt !== "—" ? `${p.nakshatra.endsAt} వరకు` : undefined} />
-          </View>
-          <HLine />
-          {/* Row 2: Yoga | Karana */}
-          <View style={s.limbGridRow}>
-            <LimbCell lbl="యోగ" val={p.yoga.name}
+          {/* Right column */}
+          <View style={s.limbCol}>
+            <LimbCard lbl="యోగం" val={p.yoga.name}
               sub={p.yoga.endsAt !== "—" ? `${p.yoga.endsAt} వరకు` : undefined} />
-            <VLine />
-            <LimbCell lbl="కరణ" val={p.karana.name} />
+            <View style={{ height: 5 }} />
+            <LimbCard lbl="కరణం" val={p.karana.name} />
           </View>
-        </GradPanel>
+        </View>
 
-        {/* ── Sky panel ── */}
-        <SkyPanel sunrise={p.sunrise} sunset={p.sunset} srH={srH} ssH={ssH} />
-
-        {/* ── Times panel ── */}
-        <GradPanel style={s.timesPanel}>
-          {/* Diya watermark — subtle background, bottom-right */}
-          <ExpoImage source={DIYA_ICON} placeholder={{ blurhash: DIYA_BLURHASH }}
-            contentFit="contain" transition={400}
-            style={s.diyaBg} pointerEvents="none" />
-          {/* Auspicious */}
-          <Text style={s.timesHd}>శుభ సమయములు</Text>
-          <View style={s.timeCells}>
-            {[
-              { lbl: "బ్రహ్మ ముహూర్తం", val: brahma },
-              { lbl: "అభిజిత్",         val: `${abhiS}–${abhiE}` },
-            ].map(({ lbl, val }) => (
-              <View key={lbl} style={s.timeChip}>
-                <Text style={s.chipLbl}>{lbl}</Text>
-                <Text style={s.chipVal}>{val}</Text>
+        {/* ── ZONE C — Muhurtham & Ghadia 2×2 Grid ─────────────────────────── */}
+        <View style={s.zoneC}>
+          <View style={s.gcRow}>
+            {/* TL: Auspicious */}
+            <View style={[s.gcCell, s.gcAusp]}>
+              <View style={s.gcShine} />
+              <View style={s.gcHead}>
+                <MaterialCommunityIcons name="weather-sunny" size={13} color="#FFD060" />
+                <Text style={s.gcTitle} allowFontScaling={false}>శుభ సమయం</Text>
               </View>
-            ))}
-          </View>
-          {/* Inauspicious */}
-          <Text style={[s.timesHd, s.timesHdBad]}>అశుభ సమయములు</Text>
-          <View style={s.timeCells}>
-            {[
-              { lbl: "రాహు కాలం",   val: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` },
-              { lbl: "యమగండం",     val: `${ina.yamagandam.start}–${ina.yamagandam.end}` },
-              { lbl: "గులిక కాలం", val: `${ina.gulikaKaal.start}–${ina.gulikaKaal.end}` },
-              ...(local.varjyam ? [{ lbl: "వర్జ్యం", val: `${local.varjyam.start}–${local.varjyam.end}` }] : []),
-            ].map(({ lbl, val }) => (
-              <View key={lbl} style={[s.timeChip, s.timeChipBad]}>
-                <Text style={[s.chipLbl, s.chipLblBad]}>{lbl}</Text>
-                <Text style={[s.chipVal, s.chipValBad]}>{val}</Text>
+              <Text style={s.gcVal} allowFontScaling={false}>{brahma}</Text>
+              <Text style={s.gcLbl} allowFontScaling={false}>బ్రహ్మ ముహూర్తం</Text>
+              <Text style={[s.gcVal, { marginTop: 5 }]} allowFontScaling={false}>{abhiS}–{abhiE}</Text>
+              <Text style={s.gcLbl} allowFontScaling={false}>అభిజిత్</Text>
+            </View>
+            <View style={s.gcVDiv} />
+            {/* TR: Solar */}
+            <View style={[s.gcCell, s.gcSolar]}>
+              <View style={s.gcShine} />
+              <View style={s.gcHead}>
+                <MaterialCommunityIcons name="weather-sunset-up" size={13} color="#FFB84A" />
+                <Text style={s.gcTitle} allowFontScaling={false}>సూర్యోదయం</Text>
               </View>
-            ))}
+              <Text style={s.gcVal} allowFontScaling={false}>{p.sunrise}</Text>
+              <View style={[s.gcHead, { marginTop: 6 }]}>
+                <MaterialCommunityIcons name="weather-sunset-down" size={13} color="#FF8050" />
+                <Text style={s.gcTitle} allowFontScaling={false}>సూర్యాస్తమయం</Text>
+              </View>
+              <Text style={s.gcVal} allowFontScaling={false}>{p.sunset}</Text>
+            </View>
           </View>
-        </GradPanel>
 
-        {/* ── Festival strip ── */}
-        {nextFest && (
-          <>
-            <GradPanel style={s.festPanel}>
-              <MaterialCommunityIcons name="star-four-points" size={13} color={Colors.gold} />
-              <Text style={s.festName} numberOfLines={1}>{nextFest.name}</Text>
+          <View style={s.gcHDiv} />
+
+          <View style={s.gcRow}>
+            {/* BL: Rahu / Yama / Gulika */}
+            <View style={[s.gcCell, s.gcBad]}>
+              <View style={s.gcShine} />
+              <View style={s.gcHead}>
+                <MaterialCommunityIcons name="alert-circle-outline" size={13} color="#FF7060" />
+                <Text style={[s.gcTitle, s.gcTitleBad]} allowFontScaling={false}>అశుభ సమయం</Text>
+              </View>
+              {[
+                { lbl: "రాహు",  val: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` },
+                { lbl: "యమ",    val: `${ina.yamagandam.start}–${ina.yamagandam.end}` },
+                { lbl: "గులిక", val: `${ina.gulikaKaal.start}–${ina.gulikaKaal.end}` },
+              ].map(({ lbl, val }) => (
+                <View key={lbl} style={s.gcInline}>
+                  <Text style={s.gcInlineLbl} allowFontScaling={false}>{lbl}</Text>
+                  <Text style={[s.gcVal, s.gcValBad]} allowFontScaling={false}>{val}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={s.gcVDiv} />
+            {/* BR: Varjyam + Durmuhurtham */}
+            <View style={[s.gcCell, s.gcBad]}>
+              <View style={s.gcShine} />
+              <View style={s.gcHead}>
+                <MaterialCommunityIcons name="weather-night" size={13} color="#9090E0" />
+                <Text style={[s.gcTitle, s.gcTitleBad]} allowFontScaling={false}>వర్జ్యం</Text>
+              </View>
+              {local.varjyam && (
+                <>
+                  <Text style={[s.gcVal, s.gcValBad]} allowFontScaling={false}>
+                    {local.varjyam.start}–{local.varjyam.end}
+                  </Text>
+                  <Text style={s.gcLbl} allowFontScaling={false}>వర్జ్యం</Text>
+                </>
+              )}
+              <Text style={[s.gcVal, s.gcValBad, { marginTop: local.varjyam ? 4 : 0 }]} allowFontScaling={false}>
+                {dmS}–{dmE}
+              </Text>
+              <Text style={s.gcLbl} allowFontScaling={false}>దుర్ముహూర్తం</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* ── ZONE D — Smart Link Bar ───────────────────────────────────────── */}
+        <View style={s.smartBar}>
+          {nextFest && (
+            <View style={s.smartFest}>
+              <MaterialCommunityIcons name="star-four-points" size={11} color={Colors.gold} />
+              <Text style={s.smartFestTxt} numberOfLines={1} allowFontScaling={false}>
+                {nextFest.name}
+              </Text>
               <View style={s.festBadge}>
-                <Text style={s.festBadgeTxt}>{festLabel}</Text>
+                <Text style={s.festBadgeTxt} allowFontScaling={false}>{festLabel}</Text>
               </View>
-            </GradPanel>
-          </>
-        )}
+            </View>
+          )}
+          <View style={s.smartLinks}>
+            <TouchableOpacity style={s.smartLink} activeOpacity={0.7}
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setShowSankalpam(true); }}>
+              <MaterialCommunityIcons name="hands-pray" size={14} color={Colors.gold} />
+              <Text style={s.smartLinkTxt} allowFontScaling={false}>సంకల్పం</Text>
+            </TouchableOpacity>
+            <View style={s.smartDot} />
+            <TouchableOpacity style={s.smartLink} activeOpacity={0.7}
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/calendar"); }}>
+              <MaterialCommunityIcons name="calendar-month-outline" size={14} color={Colors.gold} />
+              <Text style={s.smartLinkTxt} allowFontScaling={false}>మాసం</Text>
+            </TouchableOpacity>
+            <View style={s.smartDot} />
+            <TouchableOpacity style={s.smartLink} activeOpacity={0.7}
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setShowDatePicker(true); }}>
+              <MaterialCommunityIcons name="calendar-star" size={14} color={Colors.gold} />
+              <Text style={s.smartLinkTxt} allowFontScaling={false}>తేదీ ఎంపిక</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
 
       </View>
 
@@ -709,6 +880,14 @@ export default function HomeScreen() {
           setSelectedDate(d);
           loadData(d);
         }}
+      />
+
+      {/* ── Sankalpam modal ── */}
+      <SankalpamModal
+        visible={showSankalpam}
+        onClose={() => setShowSankalpam(false)}
+        p={p}
+        label={local.label}
       />
     </View>
   );
@@ -738,60 +917,74 @@ const s = StyleSheet.create({
   dateMon:       { fontFamily: F.ui600, fontSize: 8, color: "rgba(255,215,0,0.65)" },
   datePick:      { alignItems: "center", marginTop: 1 },
 
-  content:  { flex: 1, paddingHorizontal: 9, paddingTop: 4, justifyContent: "space-between" },
+  content:  { flex: 1, paddingHorizontal: 9, paddingTop: 5, justifyContent: "space-between" },
 
-  // ── Pancha Anga card (merged Vara + 4 limbs)
-  panchaCard:  { paddingHorizontal: 11, paddingTop: 9, paddingBottom: 0, overflow: "hidden" },
-  panchaSep:   { height: 1, backgroundColor: "rgba(212,175,55,0.14)",
-                 marginVertical: 7, marginHorizontal: -11 },
-  limbGridRow: { flexDirection: "row" },
+  // ── ZONE A — Samvatsara bar
+  samvatsaraBar:   { paddingHorizontal: 14, paddingVertical: 6, overflow: "hidden" },
+  samvatsaraShine: { position: "absolute", top: 0, left: 0, right: 0, height: 1.5,
+                     backgroundColor: "rgba(255,245,160,0.50)" },
+  samvatsaraName:  { fontFamily: F.display, fontSize: 15, color: "#FFE870",
+                     includeFontPadding: false, lineHeight: 19, textAlign: "center" },
+  samvatsaraSub:   { fontFamily: F.te400, fontSize: 9.5, color: "rgba(255,215,140,0.75)",
+                     includeFontPadding: false, lineHeight: 13, textAlign: "center", marginTop: 1 },
 
-  // ── Vara card (legacy name kept for varaRow1 etc)
-  varaCard: { paddingHorizontal: 11, paddingVertical: 9 },
-  varaRow1: { flexDirection: "row", alignItems: "center", gap: 10 },
-  varaMid:  { flex: 1 },
-  varaName: { fontFamily: F.display, fontSize: 27, color: "#FFD700", includeFontPadding: false, lineHeight: 30,
-              textShadowColor: "rgba(212,175,55,0.3)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
-  deityName:{ fontFamily: F.te400, fontSize: 10, color: "rgba(255,210,150,0.72)", includeFontPadding: false, lineHeight: 13 },
-  pakshaPill:{ backgroundColor: "rgba(212,175,55,0.16)", borderWidth: 1, borderColor: "rgba(212,175,55,0.55)",
-               borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3, alignSelf: "flex-start" },
-  pakshaTxt: { fontFamily: F.te600, fontSize: 10, color: Colors.gold, includeFontPadding: false, lineHeight: 13 },
-  miniDiv:   { height: 1, backgroundColor: "rgba(212,175,55,0.16)", marginVertical: 6 },
-  dateRow:   { fontFamily: F.te600, fontSize: 11.5, color: "rgba(255,215,150,0.78)",
-               includeFontPadding: false, lineHeight: 14, marginBottom: 5 },
-  masamTxt:  { fontFamily: F.te400, fontSize: 11, color: "rgba(255,195,120,0.65)" },
-  tithiRow:  { flexDirection: "row", alignItems: "center", gap: 8 },
-  tithiName: { fontFamily: F.te600, fontSize: 14, color: "#FFE870", includeFontPadding: false, lineHeight: 17 },
-  tithiEnd:  { fontFamily: F.te400, fontSize: 9.5, color: "rgba(255,185,100,0.6)", includeFontPadding: false, lineHeight: 12 },
-  cultureTxt:{ fontFamily: F.te400, fontSize: 10, color: "rgba(255,195,120,0.60)",
-               includeFontPadding: false, lineHeight: 13, marginTop: 5 },
+  // ── ZONE B — Pancha Anga 3-column
+  zoneB:       { flexDirection: "row", gap: 6 },
+  limbCol:     { flex: 2, flexDirection: "column" },
+  varaCenter:  { width: 88, alignItems: "center", justifyContent: "center", gap: 5 },
+  varaCenterName: { fontFamily: F.display, fontSize: 18, color: "#FFD700",
+                    includeFontPadding: false, lineHeight: 22, textAlign: "center",
+                    textShadowColor: "rgba(212,175,55,0.35)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
+  pakshaPill:  { backgroundColor: "rgba(212,175,55,0.16)", borderWidth: 1,
+                 borderColor: "rgba(212,175,55,0.55)", borderRadius: 8,
+                 paddingHorizontal: 7, paddingVertical: 3, alignSelf: "center" },
+  pakshaTxt:   { fontFamily: F.te600, fontSize: 9.5, color: Colors.gold,
+                 includeFontPadding: false, lineHeight: 13, textAlign: "center" },
 
-  // ── Limb panel
-  limbPanel: { overflow: "hidden" },
-  limbRow:   { flexDirection: "row" },
-  hDiv:      { height: 1, backgroundColor: "rgba(212,175,55,0.15)", marginHorizontal: 8 },
+  // ── ZONE C — Ghadia 2×2 grid
+  zoneC:      { borderWidth: 1, borderColor: "rgba(212,175,55,0.22)", borderRadius: 10, overflow: "hidden" },
+  gcRow:      { flexDirection: "row" },
+  gcHDiv:     { height: 1, backgroundColor: "rgba(212,175,55,0.15)" },
+  gcVDiv:     { width: 1, backgroundColor: "rgba(212,175,55,0.15)" },
+  gcCell:     { flex: 1, paddingHorizontal: 9, paddingVertical: 8, overflow: "hidden" },
+  gcShine:    { position: "absolute", top: 0, left: 0, right: 0, height: 1.5,
+                backgroundColor: "rgba(255,245,160,0.28)" },
+  gcAusp:     { backgroundColor: "rgba(10,30,8,0.90)" },
+  gcSolar:    { backgroundColor: "rgba(40,18,0,0.90)" },
+  gcBad:      { backgroundColor: "rgba(28,4,2,0.90)" },
+  gcHead:     { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 4 },
+  gcTitle:    { fontFamily: F.te600, fontSize: 9, color: "rgba(255,215,0,0.65)",
+                includeFontPadding: false, lineHeight: 12 },
+  gcTitleBad: { color: "rgba(255,100,80,0.70)" },
+  gcVal:      { fontFamily: F.ui700, fontSize: 11.5, color: "#FFE060",
+                includeFontPadding: false, lineHeight: 15 },
+  gcValBad:   { color: "#FF8070" },
+  gcLbl:      { fontFamily: F.te400, fontSize: 8.5, color: "rgba(255,195,120,0.50)",
+                includeFontPadding: false, lineHeight: 11, marginTop: 1 },
+  gcInline:   { marginBottom: 2 },
+  gcInlineLbl:{ fontFamily: F.te400, fontSize: 8, color: "rgba(255,160,120,0.55)",
+                includeFontPadding: false, lineHeight: 11 },
 
-  // ── Times panel
-  timesPanel: { paddingHorizontal: 9, paddingVertical: 8, overflow: "hidden" },
-  diyaBg:     { position: "absolute", right: -14, bottom: -14, width: 116, height: 116, opacity: 0.08 },
-  timesHd:    { fontFamily: F.te700, fontSize: 9, color: "rgba(255,215,0,0.60)",
-                letterSpacing: 0.3, marginBottom: 5, includeFontPadding: false, lineHeight: 12 },
-  timesHdBad: { color: "rgba(255,85,65,0.70)", marginTop: 6 },
-  timeCells:  { flexDirection: "row", flexWrap: "wrap", gap: 5 },
-  timeChip:   { backgroundColor: "rgba(212,175,55,0.09)", borderWidth: 1, borderColor: "rgba(212,175,55,0.26)",
-                borderRadius: 7, paddingHorizontal: 8, paddingVertical: 5, alignItems: "center", minWidth: 76 },
-  timeChipBad:{ backgroundColor: "rgba(150,15,15,0.14)", borderColor: "rgba(210,65,45,0.32)" },
-  chipLbl:    { fontFamily: F.te600, fontSize: 9, color: "rgba(255,215,0,0.70)",
-                includeFontPadding: false, lineHeight: 12, textAlign: "center" },
-  chipLblBad: { color: "rgba(255,130,110,0.80)" },
-  chipVal:    { fontFamily: F.ui600, fontSize: 11.5, color: "#FFE050", marginTop: 2, includeFontPadding: false },
-  chipValBad: { color: "#FF8068" },
+  // ── ZONE D — Smart link bar
+  smartBar:      { gap: 3 },
+  smartFest:     { flexDirection: "row", alignItems: "center", gap: 6,
+                   backgroundColor: "rgba(10,3,0,0.75)", borderWidth: 1,
+                   borderColor: "rgba(212,175,55,0.22)", borderRadius: 8,
+                   paddingHorizontal: 10, paddingVertical: 5 },
+  smartFestTxt:  { flex: 1, fontFamily: F.te600, fontSize: 12, color: "#FFE870",
+                   includeFontPadding: false, lineHeight: 16 },
+  smartLinks:    { flexDirection: "row", alignItems: "center", justifyContent: "center",
+                   backgroundColor: "rgba(10,3,0,0.75)", borderWidth: 1,
+                   borderColor: "rgba(212,175,55,0.22)", borderRadius: 8,
+                   paddingVertical: 7, gap: 6 },
+  smartLink:     { flexDirection: "row", alignItems: "center", gap: 5,
+                   paddingHorizontal: 10 },
+  smartLinkTxt:  { fontFamily: F.te600, fontSize: 11, color: Colors.gold,
+                   includeFontPadding: false, lineHeight: 14 },
+  smartDot:      { width: 3, height: 3, borderRadius: 1.5,
+                   backgroundColor: "rgba(212,175,55,0.40)" },
 
-  // ── Festival
-  festPanel:    { flexDirection: "row", alignItems: "center", gap: 8,
-                  paddingHorizontal: 11, paddingVertical: 7 },
-  festName:     { flex: 1, fontFamily: F.te600, fontSize: 13.5, color: "#FFE870",
-                  includeFontPadding: false, lineHeight: 17 },
+  // ── Festival badge (shared by smartFest and potentially other uses)
   festBadge:    { backgroundColor: Colors.maroon, borderRadius: 7, paddingHorizontal: 9, paddingVertical: 3 },
   festBadgeTxt: { fontFamily: F.ui600, fontSize: 9, color: Colors.gold },
 });

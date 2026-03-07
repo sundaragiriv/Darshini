@@ -1,0 +1,53 @@
+This is the final architectural alignment for your Panchangam App in Replit. Since we are strictly following a no-scroll, single-screen approach, every millimeter of the UI must be intentional.
+To "enrich" the UI/UX while adding a language slider and ad space, we will use a Layered Stack (Z-index) rather than a vertical list.
+The "Vedic Viewport" Layout Specification
+1. The Utility Header (Top 8%)
+ * The Language Slider: Place a custom, slim toggle at the top right.
+   * UX: A "sliding pill" design. When slid to the left (Telugu), the icon is a traditional Ghanta (Bell). When slid to the right (English), it’s a modern Serif 'A'.
+   * UI: Use a gold-leaf border for the slider to match the "Simple Shine" theme.
+ * The Samvatsara Title: Centered, using Fuller Text (High-contrast weight) to state "Parabhava Nama Samvatsaram."
+2. The Ad "Sanctuary" (12%)
+ * Placement: Just below the header or at the very bottom.
+ * Design: Do not use generic white banners. Frame the Ad unit with a Thin Golden Bezel.
+ * Innovation: Use a "Sponsorship" label in Telugu (ప్రాయోజితం) to make it feel like a temple donation/patronage rather than a distracting commercial break.
+3. The Panchangam Manuscript (The Core - 60%)
+This is where the PDF data lives. To prevent scrolling, we group the 5 limbs into a 2-column grid or a central diamond cluster.
+ * Typography: Mandatory includeFontPadding: false for Telugu.
+ * Iconic Logic: * Pagalu (Day): Gold Sun icon with a soft outer glow.
+   * Rathri (Night): Silver Moon icon with a "Simple Shine" effect.
+ * Grouping:
+   * Column 1: Tithi & Nakshatra (The Lunar/Primary data).
+   * Column 2: Yoga & Karana (The Technical/Secondary data).
+   * Center Anchor: The Vara (Day of the week) in a specialized "Embossed" circle.
+4. The Interactive Link Footer (20%)
+Since the screen is no-scroll, extra information is "hidden" behind these high-utility links:
+ * Link 1: Sankalpam (Opens a glassmorphic overlay with the Cary, NC specific text).
+ * Link 2: Maasam (Opens the "Agraharam" Month Grid).
+ * Link 3: Muhurtham (Category links: Marriage, Gruhapravesha, etc.).
+Enriched UI/UX Elements (Technical Prompt for Replit)
+To ensure the "Fuller Text" and "Innovative Icons" look premium, apply these styles:
+ * The "Rathri" Icon:
+   * Visual: A 3D silver crescent. The "shining" part is a small orange flame (Diya) sitting in the curve of the moon.
+ * The "Simple Shine" Card Style:
+   /* CSS for your Replit Component */
+.panchangam-card {
+  background: linear-gradient(135deg, rgba(128,0,0,0.9) 0%, rgba(165,42,42,0.9) 100%);
+  border: 1.5px solid #D4AF37; /* Temple Gold */
+  box-shadow: inset 0px 0px 15px rgba(212,175,55,0.2); /* Interior Glow */
+}
+.card-shine {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+}
+
+ * Language Transition:
+   * When the slider moves, use a Cross-Fade (0.3s) rather than a jump. This keeps the "Fuller" text feeling stable and high-quality.
+Summary of the Screen Real Estate (Bottom-up)
+ * Bottom Nav: Smart Links (Sankalpam, Menu).
+ * Above Nav: Tiny "Ad Sanctuary" framed in gold.
+ * Center: The Manuscript (Tithi, Nakshatra, Yoga, Karana, Vara) with Rathri/Pagalu icons.
+ * Top: Samvatsara Name + Language Slider.
+This setup ensures that even with Ads and Language toggles, the Vedic Panchangam data remains the hero of the screen, localized perfectly for the 2026 Cary, NC timings found in your PDF.
+Shall I provide the JSON structure for the Language Switcher so it maps the Telugu terms to the English terms correctly for the 2026 data?

@@ -1,0 +1,28 @@
+Since we are strictly following a no-scroll, single-screen approach, every millimeter of the UI must be intentional.
+To "enrich" the UI/UX while adding a language slider and ad space, we will use a Layered Stack (Z-index) rather than a vertical list.
+The "Vedic Viewport" Layout Specification
+1. The Utility Header (Top 8%)
+• The Language Slider: Place a custom, slim toggle at the top right.
+• UX: A "sliding pill" design. When slid to the left (Telugu), the icon is a traditional Ghanta (Bell). When slid to the right (English), it’s a modern Serif 'A'.
+• UI: Use a gold-leaf border for the slider to match the "Simple Shine" theme.
+• The Samvatsara Title: Centered, using Fuller Text (High-contrast weight) to state "Parabhava Nama Samvatsaram."
+2. The Ad "Sanctuary" (12%)
+• Placement: Just below the header or at the very bottom.
+• Design: Do not use generic white banners. Frame the Ad unit with a Thin Golden Bezel.
+• Innovation: Use a "Sponsorship" label in Telugu (ప్రాయోజితం) to make it feel like a temple donation/patronage rather than a distracting commercial break.
+3. The Panchangam Manuscript (The Core - 60%)
+This is where the PDF data lives. To prevent scrolling, we group the 5 limbs into a 2-column grid or a central diamond cluster.
+• Typography: Mandatory includeFontPadding: false for Telugu.
+• Iconic Logic: * Pagalu (Day): Gold Sun icon with a soft outer glow.
+• Rathri (Night): Silver Moon icon with a "Simple Shine" effect.
+• Grouping:
+• Column 1: Tithi & Nakshatra (The Lunar/Primary data).
+• Column 2: Yoga & Karana (The Technical/Secondary data).
+• Center Anchor: The Vara (Day of the week) in a specialized "Embossed" circle.
+4. The Interactive Link Footer (20%)
+Since the screen is no-scroll, extra information is "hidden" behind these high-utility links:
+• Link 1: Sankalpam (Opens a glassmorphic overlay with the Cary, NC specific text).
+• Link 2: Maasam (Opens the "Agraharam" Month Grid).
+• Link 3: Muhurtham (Category links: Marriage, Gruhapravesha, etc.).
+Enriched UI/UX Elements (Technical Prompt for Replit)
+To ensure the "Fuller Text" and "Innovative Icons" look premium, apply these styles:

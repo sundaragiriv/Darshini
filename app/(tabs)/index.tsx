@@ -470,24 +470,29 @@ function GoldDivider() {
   );
 }
 
-function LimbCell({ lbl, val, sub }: { lbl: string; val: string; sub?: string }) {
+function LimbCell({ lbl, val, sub, moon }: { lbl: string; val: string; sub?: string; moon?: number }) {
   return (
     <View style={lc.cell}>
-      <Text style={lc.lbl}>{lbl}</Text>
-      <Text style={lc.val} numberOfLines={1} adjustsFontSizeToFit>{val}</Text>
-      {sub ? <Text style={lc.sub}>{sub}</Text> : null}
+      <View style={lc.lblRow}>
+        {moon !== undefined && <TinyMoon tithiIdx={moon} />}
+        <Text style={lc.lbl} allowFontScaling={false}>{lbl}</Text>
+      </View>
+      <Text style={lc.val} numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false}>{val}</Text>
+      {sub ? <Text style={lc.sub} allowFontScaling={false}>{sub}</Text> : null}
     </View>
   );
 }
-function VDiv() { return <View style={{ width: 1, backgroundColor: "rgba(212,175,55,0.16)", alignSelf: "stretch" }} />; }
+function VLine() { return <View style={{ width: 1, backgroundColor: "rgba(212,175,55,0.13)", alignSelf: "stretch" }} />; }
+function HLine() { return <View style={{ height: 1, backgroundColor: "rgba(212,175,55,0.13)", marginHorizontal: 6 }} />; }
 const lc = StyleSheet.create({
-  cell: { flex: 1, alignItems: "center", paddingVertical: 6 },
-  lbl:  { fontFamily: F.te600, fontSize: 8.5, color: "rgba(255,215,0,0.55)", letterSpacing: 0.2,
-          includeFontPadding: false, lineHeight: 11, textAlign: "center" },
-  val:  { fontFamily: F.display, fontSize: 15, color: "#FFE870", marginTop: 1,
-          includeFontPadding: false, textAlign: "center" },
-  sub:  { fontFamily: F.te400, fontSize: 8, color: "rgba(255,195,90,0.5)", marginTop: 1,
-          includeFontPadding: false, lineHeight: 10, textAlign: "center" },
+  cell:   { flex: 1, alignItems: "center", paddingVertical: 10, paddingHorizontal: 4 },
+  lblRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  lbl:    { fontFamily: F.te600, fontSize: 9, color: "rgba(255,215,0,0.50)", letterSpacing: 0.2,
+            includeFontPadding: false, lineHeight: 12, textAlign: "center" },
+  val:    { fontFamily: F.display, fontSize: 19, color: "#FFE870", marginTop: 3,
+            includeFontPadding: false, textAlign: "center", lineHeight: 23 },
+  sub:    { fontFamily: F.te400, fontSize: 10, color: "rgba(255,195,90,0.55)", marginTop: 2,
+            includeFontPadding: false, lineHeight: 13, textAlign: "center" },
 });
 
 // ── Main Screen ───────────────────────────────────────────────────────────────
@@ -598,11 +603,11 @@ export default function HomeScreen() {
       {/* ── Content panels ── */}
       <View style={[s.content, { paddingBottom: bottomPad + 2 }]}>
 
-        {/* ── Vara / Tithi card ── */}
-        <GradPanel style={s.varaCard}>
-          {/* Row 1: icon + vara name + paksha pill */}
+        {/* ── Pancha Anga — all 5 elements in one panel ── */}
+        <GradPanel style={s.panchaCard}>
+          {/* Vara row: deity icon + vara name + paksha */}
           <View style={s.varaRow1}>
-            <VaraDeityIcon idx={varaIdx} size={52} />
+            <VaraDeityIcon idx={varaIdx} size={48} />
             <View style={s.varaMid}>
               <Text style={s.varaName} allowFontScaling={false}>{p.vara.name}</Text>
               <Text style={s.deityName} allowFontScaling={false}>{VARA_DATA[varaIdx]?.name}</Text>
@@ -612,45 +617,34 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* Thin gold separator */}
-          <View style={s.miniDiv} />
-
-          {/* Row 2: tithi + paksha end-time */}
-          <View style={s.tithiRow}>
-            <TinyMoon tithiIdx={tithiIdx} />
-            <Text style={s.tithiName} allowFontScaling={false}>{p.tithi.name}</Text>
-            {p.tithi.endsAt !== "—" && (
-              <Text style={s.tithiEnd} allowFontScaling={false}>{p.tithi.endsAt} వరకు</Text>
-            )}
-          </View>
-
-          {/* Row 3: compact cultural context (replaces old date+masam row) */}
+          {/* Cultural context: samvatsara · masam · ayanam · rithu */}
           <Text style={s.cultureTxt} numberOfLines={1} allowFontScaling={false}>
             {[p.samvatsara, p.masam, p.ayanam, p.rithu].filter(Boolean).join("  ·  ")}
           </Text>
-        </GradPanel>
 
-        <GoldDivider />
+          {/* Separator before the 4 limbs */}
+          <View style={s.panchaSep} />
 
-        {/* ── Pancha limbs 3×2 ── */}
-        <GradPanel style={s.limbPanel}>
-          <View style={s.limbRow}>
-            <LimbCell lbl="నక్షత్రం" val={p.nakshatra.name}
+          {/* Row 1: Tithi | Nakshatra */}
+          <View style={s.limbGridRow}>
+            <LimbCell lbl="తిథి" val={p.tithi.name} moon={tithiIdx}
+              sub={p.tithi.endsAt !== "—" ? `${p.tithi.endsAt} వరకు` : undefined} />
+            <VLine />
+            <LimbCell lbl="నక్షత్ర" val={p.nakshatra.name}
               sub={p.nakshatra.endsAt !== "—" ? `${p.nakshatra.endsAt} వరకు` : undefined} />
-            <VDiv />
-            <LimbCell lbl="యోగం" val={p.yoga.name}
+          </View>
+          <HLine />
+          {/* Row 2: Yoga | Karana */}
+          <View style={s.limbGridRow}>
+            <LimbCell lbl="యోగ" val={p.yoga.name}
               sub={p.yoga.endsAt !== "—" ? `${p.yoga.endsAt} వరకు` : undefined} />
-            <VDiv />
-            <LimbCell lbl="కరణం" val={p.karana.name} />
+            <VLine />
+            <LimbCell lbl="కరణ" val={p.karana.name} />
           </View>
         </GradPanel>
 
-        <GoldDivider />
-
         {/* ── Sky panel ── */}
         <SkyPanel sunrise={p.sunrise} sunset={p.sunset} srH={srH} ssH={ssH} />
-
-        <GoldDivider />
 
         {/* ── Times panel ── */}
         <GradPanel style={s.timesPanel}>
@@ -691,7 +685,6 @@ export default function HomeScreen() {
         {/* ── Festival strip ── */}
         {nextFest && (
           <>
-            <GoldDivider />
             <GradPanel style={s.festPanel}>
               <MaterialCommunityIcons name="star-four-points" size={13} color={Colors.gold} />
               <Text style={s.festName} numberOfLines={1}>{nextFest.name}</Text>
@@ -747,7 +740,13 @@ const s = StyleSheet.create({
 
   content:  { flex: 1, paddingHorizontal: 9, paddingTop: 4, justifyContent: "space-between" },
 
-  // ── Vara card
+  // ── Pancha Anga card (merged Vara + 4 limbs)
+  panchaCard:  { paddingHorizontal: 11, paddingTop: 9, paddingBottom: 0, overflow: "hidden" },
+  panchaSep:   { height: 1, backgroundColor: "rgba(212,175,55,0.14)",
+                 marginVertical: 7, marginHorizontal: -11 },
+  limbGridRow: { flexDirection: "row" },
+
+  // ── Vara card (legacy name kept for varaRow1 etc)
   varaCard: { paddingHorizontal: 11, paddingVertical: 9 },
   varaRow1: { flexDirection: "row", alignItems: "center", gap: 10 },
   varaMid:  { flex: 1 },
@@ -775,17 +774,17 @@ const s = StyleSheet.create({
   // ── Times panel
   timesPanel: { paddingHorizontal: 9, paddingVertical: 8, overflow: "hidden" },
   diyaBg:     { position: "absolute", right: -14, bottom: -14, width: 116, height: 116, opacity: 0.08 },
-  timesHd:    { fontFamily: F.te700, fontSize: 8, color: "rgba(255,215,0,0.55)",
-                letterSpacing: 0.5, marginBottom: 4, includeFontPadding: false, lineHeight: 11 },
-  timesHdBad: { color: "rgba(255,85,65,0.65)", marginTop: 5 },
-  timeCells:  { flexDirection: "row", flexWrap: "wrap", gap: 4 },
+  timesHd:    { fontFamily: F.te700, fontSize: 9, color: "rgba(255,215,0,0.60)",
+                letterSpacing: 0.3, marginBottom: 5, includeFontPadding: false, lineHeight: 12 },
+  timesHdBad: { color: "rgba(255,85,65,0.70)", marginTop: 6 },
+  timeCells:  { flexDirection: "row", flexWrap: "wrap", gap: 5 },
   timeChip:   { backgroundColor: "rgba(212,175,55,0.09)", borderWidth: 1, borderColor: "rgba(212,175,55,0.26)",
-                borderRadius: 6, paddingHorizontal: 6, paddingVertical: 4, alignItems: "center", minWidth: 72 },
+                borderRadius: 7, paddingHorizontal: 8, paddingVertical: 5, alignItems: "center", minWidth: 76 },
   timeChipBad:{ backgroundColor: "rgba(150,15,15,0.14)", borderColor: "rgba(210,65,45,0.32)" },
-  chipLbl:    { fontFamily: F.te600, fontSize: 7.5, color: "rgba(255,215,0,0.65)",
-                includeFontPadding: false, lineHeight: 10, textAlign: "center" },
-  chipLblBad: { color: "rgba(255,120,100,0.75)" },
-  chipVal:    { fontFamily: F.ui600, fontSize: 10, color: "#FFE050", marginTop: 1 },
+  chipLbl:    { fontFamily: F.te600, fontSize: 9, color: "rgba(255,215,0,0.70)",
+                includeFontPadding: false, lineHeight: 12, textAlign: "center" },
+  chipLblBad: { color: "rgba(255,130,110,0.80)" },
+  chipVal:    { fontFamily: F.ui600, fontSize: 11.5, color: "#FFE050", marginTop: 2, includeFontPadding: false },
   chipValBad: { color: "#FF8068" },
 
   // ── Festival

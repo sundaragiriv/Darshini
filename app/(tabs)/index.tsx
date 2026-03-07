@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Platform,
   Animated,
+  Dimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image as ExpoImage } from "expo-image";
@@ -247,6 +248,67 @@ const cu = StyleSheet.create({
   val:   { fontFamily: F.display, fontSize: 14, color: "#FFE870", marginTop: 1,
            includeFontPadding: false, lineHeight: 17, textAlign: "center" },
 });
+
+// ── Traditional decorative border frame ──────────────────────────────────────
+// Double-line gold border below the header with corner diamonds + mid-edge ❖
+// Pure overlay — position:absolute — takes zero layout space.
+function BorderFrame({ contentTop, bottomPad }: { contentTop: number; bottomPad: number }) {
+  const { width: W, height: H } = Dimensions.get("window");
+  const aH  = H - contentTop;       // available height inside frame
+  const midX = W / 2 - 6;           // horizontal center (for mid-edge ornament)
+  const midY = aH / 2 - 7;          // vertical center
+
+  const G1 = "rgba(212,175,55,0.62)";  // outer line + corners
+  const G2 = "rgba(212,175,55,0.26)";  // inner line
+  const O  = 5;   // outer border: px from screen edge
+  const I  = 10;  // inner border: px from outer border
+  const bO = bottomPad + O;
+  const bI = bottomPad + I + 4;
+
+  // Rotated 45° = diamond
+  const dia = (top?: number, left?: number, bottom?: number, right?: number) => ({
+    position: "absolute" as const,
+    width: 9, height: 9,
+    borderWidth: 1.5, borderColor: G1,
+    transform: [{ rotate: "45deg" }] as any,
+    ...(top    != null && { top    }),
+    ...(left   != null && { left   }),
+    ...(bottom != null && { bottom }),
+    ...(right  != null && { right  }),
+  });
+  const ornStyle = (top?: number, left?: number, bottom?: number, right?: number) => ({
+    position: "absolute" as const,
+    fontSize: 11, color: G1,
+    includeFontPadding: false, lineHeight: 12,
+    ...(top    != null && { top    }),
+    ...(left   != null && { left   }),
+    ...(bottom != null && { bottom }),
+    ...(right  != null && { right  }),
+  });
+
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { top: contentTop }]}>
+      {/* ── Outer border line ── */}
+      <View style={{ position: "absolute", top: O, left: O, right: O, bottom: bO,
+                     borderWidth: 1.5, borderColor: G1 }} />
+      {/* ── Inner border line ── */}
+      <View style={{ position: "absolute", top: I, left: I, right: I, bottom: bI,
+                     borderWidth: 0.7, borderColor: G2 }} />
+
+      {/* ── Corner diamonds (4 corners, placed at outer border intersections) ── */}
+      <View style={dia(O - 4, O - 4)} />
+      <View style={dia(O - 4, undefined, undefined, O - 4)} />
+      <View style={dia(undefined, O - 4, bO - 4)} />
+      <View style={dia(undefined, undefined, bO - 4, O - 4)} />
+
+      {/* ── Mid-edge ornaments ── */}
+      <Text style={ornStyle(O - 7, midX)}>❖</Text>
+      <Text style={ornStyle(undefined, midX, bO - 7)}>❖</Text>
+      <Text style={ornStyle(midY, O - 7)}>❖</Text>
+      <Text style={ornStyle(midY, undefined, undefined, O - 7)}>❖</Text>
+    </View>
+  );
+}
 
 function GoldDivider() {
   return (
@@ -502,6 +564,9 @@ export default function HomeScreen() {
         )}
 
       </View>
+
+      {/* ── Decorative border frame — pure overlay, zero layout impact ── */}
+      <BorderFrame contentTop={topPad + 86} bottomPad={bottomPad} />
     </View>
   );
 }

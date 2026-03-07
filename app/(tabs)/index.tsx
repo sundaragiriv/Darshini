@@ -239,13 +239,13 @@ function CultureStrip({ samvatsara, masam, ayanam, rithu }: {
   );
 }
 const cu = StyleSheet.create({
-  strip: { flexDirection: "row", paddingVertical: 7 },
-  cell:  { flex: 1, alignItems: "center", paddingHorizontal: 2 },
-  vdiv:  { width: 1, backgroundColor: "rgba(212,175,55,0.18)", alignSelf: "stretch" },
-  lbl:   { fontFamily: F.te600, fontSize: 8, color: "rgba(255,215,0,0.52)", letterSpacing: 0.2,
-           includeFontPadding: false, lineHeight: 10, textAlign: "center" },
-  val:   { fontFamily: F.te700, fontSize: 13, color: "#FFE870", marginTop: 2,
-           includeFontPadding: false, lineHeight: 16, textAlign: "center" },
+  strip: { flexDirection: "row" },
+  cell:  { flex: 1, alignItems: "center", paddingVertical: 6, paddingHorizontal: 2 },
+  vdiv:  { width: 1, backgroundColor: "rgba(212,175,55,0.16)", alignSelf: "stretch" },
+  lbl:   { fontFamily: F.te600, fontSize: 8.5, color: "rgba(255,215,0,0.55)", letterSpacing: 0.2,
+           includeFontPadding: false, lineHeight: 11, textAlign: "center" },
+  val:   { fontFamily: F.display, fontSize: 14, color: "#FFE870", marginTop: 1,
+           includeFontPadding: false, lineHeight: 17, textAlign: "center" },
 });
 
 function GoldDivider() {
@@ -454,36 +454,36 @@ export default function HomeScreen() {
 
         {/* ── Times panel ── */}
         <GradPanel style={s.timesPanel}>
+          {/* Diya watermark — subtle background, bottom-right */}
           <ExpoImage source={DIYA_ICON} placeholder={{ blurhash: DIYA_BLURHASH }}
-            contentFit="contain" transition={200} style={s.diyaImg} />
-          <View style={{ flex: 1 }}>
-            {/* Auspicious */}
-            <Text style={s.timesHd}>శుభ సమయములు</Text>
-            <View style={s.timeCells}>
-              {[
-                { lbl: "బ్రహ్మ ముహూర్తం", val: brahma },
-                { lbl: "అభిజిత్",         val: `${abhiS}–${abhiE}` },
-              ].map(({ lbl, val }) => (
-                <View key={lbl} style={s.timeChip}>
-                  <Text style={s.chipLbl}>{lbl}</Text>
-                  <Text style={s.chipVal}>{val}</Text>
-                </View>
-              ))}
-            </View>
-            {/* Inauspicious */}
-            <Text style={[s.timesHd, s.timesHdBad]}>అశుభ సమయములు</Text>
-            <View style={s.timeCells}>
-              {[
-                { lbl: "రాహు కాలం",    val: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` },
-                { lbl: "యమగండం",      val: `${ina.yamagandam.start}–${ina.yamagandam.end}` },
-                { lbl: "గులిక కాలం",  val: `${ina.gulikaKaal.start}–${ina.gulikaKaal.end}` },
-              ].map(({ lbl, val }) => (
-                <View key={lbl} style={[s.timeChip, s.timeChipBad]}>
-                  <Text style={[s.chipLbl, s.chipLblBad]}>{lbl}</Text>
-                  <Text style={[s.chipVal, s.chipValBad]}>{val}</Text>
-                </View>
-              ))}
-            </View>
+            contentFit="contain" transition={400}
+            style={s.diyaBg} pointerEvents="none" />
+          {/* Auspicious */}
+          <Text style={s.timesHd}>శుభ సమయములు</Text>
+          <View style={s.timeCells}>
+            {[
+              { lbl: "బ్రహ్మ ముహూర్తం", val: brahma },
+              { lbl: "అభిజిత్",         val: `${abhiS}–${abhiE}` },
+            ].map(({ lbl, val }) => (
+              <View key={lbl} style={s.timeChip}>
+                <Text style={s.chipLbl}>{lbl}</Text>
+                <Text style={s.chipVal}>{val}</Text>
+              </View>
+            ))}
+          </View>
+          {/* Inauspicious */}
+          <Text style={[s.timesHd, s.timesHdBad]}>అశుభ సమయములు</Text>
+          <View style={s.timeCells}>
+            {[
+              { lbl: "రాహు కాలం",    val: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` },
+              { lbl: "యమగండం",      val: `${ina.yamagandam.start}–${ina.yamagandam.end}` },
+              { lbl: "గులిక కాలం",  val: `${ina.gulikaKaal.start}–${ina.gulikaKaal.end}` },
+            ].map(({ lbl, val }) => (
+              <View key={lbl} style={[s.timeChip, s.timeChipBad]}>
+                <Text style={[s.chipLbl, s.chipLblBad]}>{lbl}</Text>
+                <Text style={[s.chipVal, s.chipValBad]}>{val}</Text>
+              </View>
+            ))}
           </View>
         </GradPanel>
 
@@ -555,8 +555,8 @@ const s = StyleSheet.create({
   hDiv:      { height: 1, backgroundColor: "rgba(212,175,55,0.15)", marginHorizontal: 8 },
 
   // ── Times panel
-  timesPanel: { flexDirection: "row", paddingHorizontal: 9, paddingVertical: 8, gap: 8, alignItems: "flex-start" },
-  diyaImg:    { width: 44, height: 44, borderRadius: 7, marginTop: 2 },
+  timesPanel: { paddingHorizontal: 9, paddingVertical: 8, overflow: "hidden" },
+  diyaBg:     { position: "absolute", right: -14, bottom: -14, width: 116, height: 116, opacity: 0.08 },
   timesHd:    { fontFamily: F.te700, fontSize: 8, color: "rgba(255,215,0,0.55)",
                 letterSpacing: 0.5, marginBottom: 4, includeFontPadding: false, lineHeight: 11 },
   timesHdBad: { color: "rgba(255,85,65,0.65)", marginTop: 5 },

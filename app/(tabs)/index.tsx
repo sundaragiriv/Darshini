@@ -20,7 +20,9 @@ import * as Haptics from "expo-haptics";
 import moment from "moment-timezone";
 import { router } from "expo-router";
 import { useUser } from "@/context/UserContext";
-import { getDualPanchangam, getUpcomingFestivals, getFestivalsForMonth } from "@/lib/PanchangEngine";
+import { getDualPanchangam, getUpcomingFestivals, getFestivalsForMonth,
+  TITHI_NAMES_EN, NAKSHATRA_NAMES_EN, YOGA_NAMES_EN, KARANA_NAMES_EN,
+  VARA_NAMES_EN, PAKSHA_EN } from "@/lib/PanchangEngine";
 import Colors from "@/constants/colors";
 
 const HEADER_ART    = require("@/assets/images/header_art.png");
@@ -218,18 +220,86 @@ const gp = StyleSheet.create({
   base: { borderWidth: 1, borderColor: "rgba(212,175,55,0.28)", borderRadius: 10 },
 });
 
+// ── Breathing icon wrapper (0.98 → 1.02 scale loop) ─────────────────────────
+function BreathingIcon({ name, size, color }: { name: string; size: number; color: string }) {
+  const breath = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(breath, { toValue: 1.02, duration: 1400, useNativeDriver: true }),
+      Animated.timing(breath, { toValue: 0.98, duration: 1400, useNativeDriver: true }),
+    ])).start();
+  }, []);
+  return (
+    <Animated.View style={{ transform: [{ scale: breath }] }}>
+      <MaterialCommunityIcons name={name as any} size={size} color={color} />
+    </Animated.View>
+  );
+}
+
+// ── 3D Sun badge (gradient circle + rays + chakra icon, breathing) ────────────
+function SunBadge({ size = 18 }: { size?: number }) {
+  const breath = useRef(new Animated.Value(1)).current;
+  const glow   = useRef(new Animated.Value(0.6)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(breath, { toValue: 1.02, duration: 1400, useNativeDriver: true }),
+      Animated.timing(breath, { toValue: 0.98, duration: 1400, useNativeDriver: true }),
+    ])).start();
+    Animated.loop(Animated.sequence([
+      Animated.timing(glow, { toValue: 1.0, duration: 1800, useNativeDriver: true }),
+      Animated.timing(glow, { toValue: 0.6, duration: 1800, useNativeDriver: true }),
+    ])).start();
+  }, []);
+  return (
+    <Animated.View style={{ transform: [{ scale: breath }] }}>
+      <LinearGradient colors={["#FFE040","#FF8800","#FF5500"]}
+        start={{ x: 0.2, y: 0 }} end={{ x: 0.9, y: 1 }}
+        style={{ width: size, height: size, borderRadius: size / 2,
+          alignItems: "center", justifyContent: "center",
+          borderWidth: 1, borderColor: "rgba(255,230,80,0.60)" }}>
+        <Animated.View style={{ opacity: glow }}>
+          <MaterialCommunityIcons name="white-balance-sunny" size={Math.round(size * 0.65)} color="#FFF3A0" />
+        </Animated.View>
+      </LinearGradient>
+    </Animated.View>
+  );
+}
+
+// ── 3D Moon badge (silver-blue gradient circle + crescent, breathing) ─────────
+function MoonBadge({ size = 18 }: { size?: number }) {
+  const breath = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(breath, { toValue: 1.02, duration: 1600, useNativeDriver: true }),
+      Animated.timing(breath, { toValue: 0.98, duration: 1600, useNativeDriver: true }),
+    ])).start();
+  }, []);
+  return (
+    <Animated.View style={{ transform: [{ scale: breath }] }}>
+      <LinearGradient colors={["#1A2A6C","#2E4090","#B8C8F0"]}
+        start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }}
+        style={{ width: size, height: size, borderRadius: size / 2,
+          alignItems: "center", justifyContent: "center",
+          borderWidth: 1, borderColor: "rgba(180,200,255,0.50)" }}>
+        <MaterialCommunityIcons name="moon-waning-crescent" size={Math.round(size * 0.65)} color="#D8E8FF" />
+      </LinearGradient>
+    </Animated.View>
+  );
+}
+
 // ── Glassmorphic Limb Card ────────────────────────────────────────────────────
 // Each of the 4 secondary limbs (Tithi/Nakshatra/Yoga/Karana) lives here.
 // "Simple Shine" style: 1px gold top-edge highlight + inset glow.
-function LimbCard({ lbl, val, sub, moon }: {
-  lbl: string; val: string; sub?: string; moon?: number;
+function LimbCard({ lbl, val, sub, moon, glow }: {
+  lbl: string; val: string; sub?: string; moon?: number; glow?: boolean;
 }) {
   return (
     <View style={lb.card}>
       <View style={lb.shine} />
       {moon !== undefined && <TinyMoon tithiIdx={moon} />}
       <Text style={lb.lbl} allowFontScaling={false}>{lbl}</Text>
-      <Text style={lb.val} numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false}>{val}</Text>
+      <Text style={[lb.val, glow ? lb.valGlow : undefined]}
+        numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false}>{val}</Text>
       {sub ? <Text style={lb.sub} allowFontScaling={false}>{sub}</Text> : null}
     </View>
   );
@@ -245,6 +315,8 @@ const lb = StyleSheet.create({
            letterSpacing: 0.2, includeFontPadding: false, lineHeight: 13, textAlign: "center" },
   val:   { fontFamily: F.display, fontSize: 30, color: "#FFE870", marginTop: 1,
            includeFontPadding: false, textAlign: "center", lineHeight: 34 },
+  valGlow: { textShadowColor: "rgba(212,175,55,0.80)", textShadowOffset: { width: 0, height: 0 },
+             textShadowRadius: 10 },
   sub:   { fontFamily: F.te400, fontSize: 10, color: "rgba(255,195,90,0.60)", marginTop: 1,
            includeFontPadding: false, lineHeight: 13, textAlign: "center" },
 });
@@ -598,6 +670,7 @@ export default function HomeScreen() {
   const [dualData, setDualData]       = useState<any>(null);
   const [nextFest, setNextFest]       = useState<any>(null);
   const [isMuted, setIsMuted]         = useState(true);
+  const [lang, setLang]               = useState<"te" | "en">("te");
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showSankalpam, setShowSankalpam]   = useState(false);
@@ -658,6 +731,20 @@ export default function HomeScreen() {
   const varaIdx:  number = p.vara?.index  ?? new Date().getDay();
   const tithiIdx: number = p.tithi?.index ?? 0;
 
+  // Language-aware display values
+  const isEn = lang === "en";
+  const tithiVal   = isEn ? (TITHI_NAMES_EN[tithiIdx]    ?? p.tithi.name)    : p.tithi.name;
+  const nakVal     = isEn ? (NAKSHATRA_NAMES_EN[p.nakshatra?.index ?? 0] ?? p.nakshatra.name) : p.nakshatra.name;
+  const yogaVal    = isEn ? (YOGA_NAMES_EN[p.yoga?.index ?? 0]    ?? p.yoga.name)    : p.yoga.name;
+  const karanaVal  = isEn ? (KARANA_NAMES_EN[p.karana?.index ?? 0] ?? p.karana.name) : p.karana.name;
+  const varaName   = isEn ? (VARA_NAMES_EN[varaIdx] ?? p.vara.name) : p.vara.name;
+  const pakshaName = isEn
+    ? (p.tithi.paksha?.includes("శుక్ల") ? PAKSHA_EN.SHUKLA : PAKSHA_EN.KRISHNA)
+    : p.tithi.paksha;
+  const tithiEnd  = p.tithi.endsAt !== "—" ? (isEn ? `Until ${p.tithi.endsAt}` : `${p.tithi.endsAt} వరకు`) : undefined;
+  const nakEnd    = p.nakshatra.endsAt !== "—" ? (isEn ? `Until ${p.nakshatra.endsAt}` : `${p.nakshatra.endsAt} వరకు`) : undefined;
+  const yogaEnd   = p.yoga.endsAt !== "—" ? (isEn ? `Until ${p.yoga.endsAt}` : `${p.yoga.endsAt} వరకు`) : undefined;
+
   // Durmuhurtham: inauspicious ~24-min period based on day of week
   // Ghati offset from sunrise (1 ghati ≈ 24 min by convention)
   const DURM_GHATI: Record<number, number> = { 0:17, 1:6, 2:3, 3:5, 4:7, 5:4, 6:2 };
@@ -684,6 +771,17 @@ export default function HomeScreen() {
                 <Text style={s.headerSub}>Telugu Panchangam · {local.label}</Text>
               </View>
               <View style={s.headerRight}>
+                {/* Language toggle */}
+                <View style={s.langPill}>
+                  <TouchableOpacity style={[s.langBtn, lang === "te" && s.langBtnActive]}
+                    onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setLang("te"); }}>
+                    <Text style={[s.langTxt, lang === "te" && s.langTxtActive]}>తె</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[s.langBtn, lang === "en" && s.langBtnActive]}
+                    onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setLang("en"); }}>
+                    <Text style={[s.langTxt, lang === "en" && s.langTxtActive]}>En</Text>
+                  </TouchableOpacity>
+                </View>
                 <TouchableOpacity style={s.muteBtn} onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   setIsMuted(m => !m);
@@ -725,33 +823,34 @@ export default function HomeScreen() {
       <View style={[s.content, { paddingBottom: bottomPad + 2 }]}>
 
         {/* ── ZONE B — Pancha Anga Manuscript ──────────────────────────────── */}
-        {/*  [Tithi  ]  [     VARA circle     ]  [ Yoga   ]                    */}
-        {/*  [Nakshtra]  [name · paksha · moon ]  [ Karana ]                   */}
-        <View style={s.zoneB}>
-          {/* Left column */}
-          <View style={s.limbCol}>
-            <LimbCard lbl="తిథి" val={p.tithi.name} moon={tithiIdx}
-              sub={p.tithi.endsAt !== "—" ? `${p.tithi.endsAt} వరకు` : undefined} />
-            <View style={{ height: 3 }} />
-            <LimbCard lbl="నక్షత్రం" val={p.nakshatra.name}
-              sub={p.nakshatra.endsAt !== "—" ? `${p.nakshatra.endsAt} వరకు` : undefined} />
-          </View>
+        {/* Double-gold-line border: 0.5px outer + 1.5px inner = palm-leaf manuscript feel */}
+        <View style={s.manuscriptOuter}>
+          <View style={s.manuscriptInner}>
+            <View style={s.zoneB}>
+              {/* Left column */}
+              <View style={s.limbCol}>
+                <LimbCard lbl={isEn ? "Tithi" : "తిథి"} val={tithiVal} moon={tithiIdx}
+                  sub={tithiEnd} glow />
+                <View style={{ height: 3 }} />
+                <LimbCard lbl={isEn ? "Nakshatra" : "నక్షత్రం"} val={nakVal} sub={nakEnd} />
+              </View>
 
-          {/* Center: embossed Vara circle */}
-          <View style={s.varaCenter}>
-            <VaraDeityIcon idx={varaIdx} size={70} />
-            <Text style={s.varaCenterName} allowFontScaling={false}>{p.vara.name}</Text>
-            <View style={s.pakshaPill}>
-              <Text style={s.pakshaTxt} allowFontScaling={false}>{p.tithi.paksha}</Text>
+              {/* Center: embossed Vara circle */}
+              <View style={s.varaCenter}>
+                <VaraDeityIcon idx={varaIdx} size={70} />
+                <Text style={s.varaCenterName} allowFontScaling={false}>{varaName}</Text>
+                <View style={s.pakshaPill}>
+                  <Text style={s.pakshaTxt} allowFontScaling={false}>{pakshaName}</Text>
+                </View>
+              </View>
+
+              {/* Right column */}
+              <View style={s.limbCol}>
+                <LimbCard lbl={isEn ? "Yoga" : "యోగం"} val={yogaVal} sub={yogaEnd} />
+                <View style={{ height: 3 }} />
+                <LimbCard lbl={isEn ? "Karana" : "కరణం"} val={karanaVal} />
+              </View>
             </View>
-          </View>
-
-          {/* Right column */}
-          <View style={s.limbCol}>
-            <LimbCard lbl="యోగం" val={p.yoga.name}
-              sub={p.yoga.endsAt !== "—" ? `${p.yoga.endsAt} వరకు` : undefined} />
-            <View style={{ height: 3 }} />
-            <LimbCard lbl="కరణం" val={p.karana.name} />
           </View>
         </View>
 
@@ -762,26 +861,26 @@ export default function HomeScreen() {
             <View style={[s.gcCell, s.gcAusp]}>
               <View style={s.gcShine} />
               <View style={s.gcHead}>
-                <MaterialCommunityIcons name="weather-sunny" size={13} color="#FFD060" />
-                <Text style={s.gcTitle} allowFontScaling={false}>శుభ సమయం</Text>
+                <SunBadge size={20} />
+                <Text style={s.gcTitle} allowFontScaling={false}>{isEn ? "Auspicious" : "శుభ సమయం"}</Text>
               </View>
               <Text style={s.gcVal} allowFontScaling={false}>{brahma}</Text>
-              <Text style={s.gcLbl} allowFontScaling={false}>బ్రహ్మ ముహూర్తం</Text>
+              <Text style={s.gcLbl} allowFontScaling={false}>{isEn ? "Brahma Muhurtam" : "బ్రహ్మ ముహూర్తం"}</Text>
               <Text style={[s.gcVal, { marginTop: 5 }]} allowFontScaling={false}>{abhiS}–{abhiE}</Text>
-              <Text style={s.gcLbl} allowFontScaling={false}>అభిజిత్</Text>
+              <Text style={s.gcLbl} allowFontScaling={false}>{isEn ? "Abhijit" : "అభిజిత్"}</Text>
             </View>
             <View style={s.gcVDiv} />
             {/* TR: Solar */}
             <View style={[s.gcCell, s.gcSolar]}>
               <View style={s.gcShine} />
               <View style={s.gcHead}>
-                <MaterialCommunityIcons name="weather-sunset-up" size={13} color="#FFB84A" />
-                <Text style={s.gcTitle} allowFontScaling={false}>సూర్యోదయం</Text>
+                <BreathingIcon name="weather-sunset-up" size={14} color="#FFB84A" />
+                <Text style={s.gcTitle} allowFontScaling={false}>{isEn ? "Sunrise" : "సూర్యోదయం"}</Text>
               </View>
               <Text style={s.gcVal} allowFontScaling={false}>{p.sunrise}</Text>
               <View style={[s.gcHead, { marginTop: 6 }]}>
-                <MaterialCommunityIcons name="weather-sunset-down" size={13} color="#FF8050" />
-                <Text style={s.gcTitle} allowFontScaling={false}>సూర్యాస్తమయం</Text>
+                <BreathingIcon name="weather-sunset-down" size={14} color="#FF8050" />
+                <Text style={s.gcTitle} allowFontScaling={false}>{isEn ? "Sunset" : "సూర్యాస్తమయం"}</Text>
               </View>
               <Text style={s.gcVal} allowFontScaling={false}>{p.sunset}</Text>
             </View>
@@ -794,13 +893,13 @@ export default function HomeScreen() {
             <View style={[s.gcCell, s.gcBad]}>
               <View style={s.gcShine} />
               <View style={s.gcHead}>
-                <MaterialCommunityIcons name="alert-circle-outline" size={13} color="#FF7060" />
-                <Text style={[s.gcTitle, s.gcTitleBad]} allowFontScaling={false}>అశుభ సమయం</Text>
+                <BreathingIcon name="alert-circle-outline" size={14} color="#FF7060" />
+                <Text style={[s.gcTitle, s.gcTitleBad]} allowFontScaling={false}>{isEn ? "Inauspicious" : "అశుభ సమయం"}</Text>
               </View>
               {[
-                { lbl: "రాహు",  val: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` },
-                { lbl: "యమ",    val: `${ina.yamagandam.start}–${ina.yamagandam.end}` },
-                { lbl: "గులిక", val: `${ina.gulikaKaal.start}–${ina.gulikaKaal.end}` },
+                { lbl: isEn ? "Rahu" : "రాహు",   val: `${ina.rahuKaalam.start}–${ina.rahuKaalam.end}` },
+                { lbl: isEn ? "Yama" : "యమ",     val: `${ina.yamagandam.start}–${ina.yamagandam.end}` },
+                { lbl: isEn ? "Gulika" : "గులిక", val: `${ina.gulikaKaal.start}–${ina.gulikaKaal.end}` },
               ].map(({ lbl, val }) => (
                 <View key={lbl} style={s.gcInline}>
                   <Text style={s.gcInlineLbl} allowFontScaling={false}>{lbl}</Text>
@@ -813,21 +912,21 @@ export default function HomeScreen() {
             <View style={[s.gcCell, s.gcBad]}>
               <View style={s.gcShine} />
               <View style={s.gcHead}>
-                <MaterialCommunityIcons name="weather-night" size={13} color="#9090E0" />
-                <Text style={[s.gcTitle, s.gcTitleBad]} allowFontScaling={false}>వర్జ్యం</Text>
+                <MoonBadge size={20} />
+                <Text style={[s.gcTitle, s.gcTitleBad]} allowFontScaling={false}>{isEn ? "Varjyam" : "వర్జ్యం"}</Text>
               </View>
               {local.varjyam && (
                 <>
                   <Text style={[s.gcVal, s.gcValBad]} allowFontScaling={false}>
                     {local.varjyam.start}–{local.varjyam.end}
                   </Text>
-                  <Text style={s.gcLbl} allowFontScaling={false}>వర్జ్యం</Text>
+                  <Text style={s.gcLbl} allowFontScaling={false}>{isEn ? "Varjyam" : "వర్జ్యం"}</Text>
                 </>
               )}
               <Text style={[s.gcVal, s.gcValBad, { marginTop: local.varjyam ? 4 : 0 }]} allowFontScaling={false}>
                 {dmS}–{dmE}
               </Text>
-              <Text style={s.gcLbl} allowFontScaling={false}>దుర్ముహూర్తం</Text>
+              <Text style={s.gcLbl} allowFontScaling={false}>{isEn ? "Durmuhurtam" : "దుర్ముహూర్తం"}</Text>
             </View>
           </View>
         </View>
@@ -927,6 +1026,22 @@ const s = StyleSheet.create({
                      includeFontPadding: false, lineHeight: 24, textAlign: "center" },
   samvatsaraSub:   { fontFamily: F.te400, fontSize: 12, color: "rgba(255,215,140,0.80)",
                      includeFontPadding: false, lineHeight: 16, textAlign: "center", marginTop: 2 },
+
+  // ── Language toggle pill
+  langPill:      { flexDirection: "row", borderWidth: 1, borderColor: "rgba(212,175,55,0.70)",
+                   borderRadius: 12, overflow: "hidden",
+                   backgroundColor: "rgba(0,0,0,0.50)" },
+  langBtn:       { paddingHorizontal: 9, paddingVertical: 5 },
+  langBtnActive: { backgroundColor: "rgba(212,175,55,0.28)" },
+  langTxt:       { fontFamily: F.ui600, fontSize: 11, color: "rgba(212,175,55,0.55)",
+                   includeFontPadding: false },
+  langTxtActive: { color: "#FFD700" },
+
+  // ── ZONE B — double-gold-line palm-leaf manuscript border
+  manuscriptOuter: { borderWidth: 0.5, borderColor: "rgba(212,175,55,0.40)", borderRadius: 12,
+                     padding: 3 },
+  manuscriptInner: { borderWidth: 1.5, borderColor: "rgba(212,175,55,0.70)", borderRadius: 9,
+                     padding: 5, overflow: "hidden" },
 
   // ── ZONE B — Pancha Anga 3-column
   zoneB:       { flexDirection: "row", gap: 6 },

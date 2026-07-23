@@ -80,7 +80,19 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           accuracy: Location.Accuracy.Balanced,
         });
 
-        const label = "Current Location";
+        let label = "Current Location";
+        try {
+          const reverse = await Location.reverseGeocodeAsync({
+            latitude: loc.coords.latitude,
+            longitude: loc.coords.longitude,
+          });
+          const geo = reverse?.[0];
+          if (geo) {
+            label = [geo.city, geo.region, geo.country].filter(Boolean).join(", ") || label;
+          }
+        } catch {
+          // Keep fallback label when reverse geocoding is unavailable.
+        }
 
         const guessedTz = moment.tz.guess();
         const tz = (guessedTz && moment.tz.zone(guessedTz)) ? guessedTz : "Asia/Kolkata";

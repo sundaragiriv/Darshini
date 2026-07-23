@@ -65,6 +65,24 @@ function setupBodyParsing(app: express.Application) {
 }
 
 function setupRequestLogging(app: express.Application) {
+  const redactedKeyPattern = /password|passwd|token|secret|authorization|cookie/i;
+
+  function sanitizeForLog(value: unknown): unknown {
+    if (Array.isArray(value)) {
+      return value.map((item) => sanitizeForLog(item));
+    }
+
+    if (value && typeof value === "object") {
+      const result: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+        result[k] = redactedKeyPattern.test(k) ? "[REDACTED]" : sanitizeForLog(v);
+      }
+      return result;
+    }
+
+    return value;
+  }
+
   app.use((req, res, next) => {
     const start = Date.now();
     const path = req.path;
@@ -82,8 +100,9 @@ function setupRequestLogging(app: express.Application) {
       const duration = Date.now() - start;
 
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+      if (capturedJsonResponse && process.env.NODE_ENV !== "production") {
+        const safePayload = sanitizeForLog(capturedJsonResponse);
+        logLine += ` :: ${JSON.stringify(safePayload)}`;
       }
 
       if (logLine.length > 80) {

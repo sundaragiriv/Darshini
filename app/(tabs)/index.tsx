@@ -128,11 +128,18 @@ function AnimatedSunIcon({ size = 46, night = false }: { size?: number; night?: 
   const spin = useRef(new Animated.Value(0)).current;
   const gl   = useRef(new Animated.Value(0.5)).current;
   useEffect(() => {
-    Animated.loop(Animated.timing(spin, { toValue: 1, duration: 14000, useNativeDriver: true })).start();
-    Animated.loop(Animated.sequence([
+    const spinLoop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 14000, useNativeDriver: true }));
+    const glowLoop = Animated.loop(Animated.sequence([
       Animated.timing(gl, { toValue: 1,   duration: 2400, useNativeDriver: true }),
       Animated.timing(gl, { toValue: 0.5, duration: 2400, useNativeDriver: true }),
-    ])).start();
+    ]));
+    spinLoop.start();
+    glowLoop.start();
+
+    return () => {
+      spinLoop.stop();
+      glowLoop.stop();
+    };
   }, []);
   const rot = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
   if (night) return <MaterialCommunityIcons name="weather-night" size={size * 0.75} color="#B8C8F0" />;
@@ -224,10 +231,15 @@ const gp = StyleSheet.create({
 function BreathingIcon({ name, size, color }: { name: string; size: number; color: string }) {
   const breath = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(Animated.sequence([
+    const breatheLoop = Animated.loop(Animated.sequence([
       Animated.timing(breath, { toValue: 1.02, duration: 1400, useNativeDriver: true }),
       Animated.timing(breath, { toValue: 0.98, duration: 1400, useNativeDriver: true }),
-    ])).start();
+    ]));
+    breatheLoop.start();
+
+    return () => {
+      breatheLoop.stop();
+    };
   }, []);
   return (
     <Animated.View style={{ transform: [{ scale: breath }] }}>
@@ -240,10 +252,15 @@ function BreathingIcon({ name, size, color }: { name: string; size: number; colo
 function SunBadge({ size = 18 }: { size?: number }) {
   const breath = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(Animated.sequence([
+    const breatheLoop = Animated.loop(Animated.sequence([
       Animated.timing(breath, { toValue: 1.02, duration: 1400, useNativeDriver: true }),
       Animated.timing(breath, { toValue: 0.98, duration: 1400, useNativeDriver: true }),
-    ])).start();
+    ]));
+    breatheLoop.start();
+
+    return () => {
+      breatheLoop.stop();
+    };
   }, []);
   return (
     <Animated.View style={{ transform: [{ scale: breath }] }}>
@@ -262,10 +279,15 @@ function SunBadge({ size = 18 }: { size?: number }) {
 function MoonBadge({ size = 18 }: { size?: number }) {
   const breath = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(Animated.sequence([
+    const breatheLoop = Animated.loop(Animated.sequence([
       Animated.timing(breath, { toValue: 1.02, duration: 1600, useNativeDriver: true }),
       Animated.timing(breath, { toValue: 0.98, duration: 1600, useNativeDriver: true }),
-    ])).start();
+    ]));
+    breatheLoop.start();
+
+    return () => {
+      breatheLoop.stop();
+    };
   }, []);
   return (
     <Animated.View style={{ transform: [{ scale: breath }] }}>
@@ -687,10 +709,15 @@ export default function HomeScreen() {
 
   const pulse = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(Animated.sequence([
+    const pulseLoop = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1.06, duration: 1500, useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 1,    duration: 1500, useNativeDriver: true }),
-    ])).start();
+    ]));
+    pulseLoop.start();
+
+    return () => {
+      pulseLoop.stop();
+    };
   }, []);
 
   if (loading || !dualData) {

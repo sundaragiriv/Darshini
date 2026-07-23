@@ -39,3 +39,12 @@ yarn-error.*
 .vercel
 
 .env
+
+# local tooling and state
+.local/
+**/.local/
+
+# sqlite and state db artifacts
+*.db
+*.db-shm
+*.db-wal

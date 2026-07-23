@@ -1,4 +1,5 @@
 import { type User, type InsertUser } from "@shared/schema";
+import { compare, hash } from "bcryptjs";
 import { randomUUID } from "crypto";
 
 // modify the interface with any CRUD methods
@@ -8,10 +9,12 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  verifyUserCredentials(username: string, password: string): Promise<User | undefined>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
+  private readonly passwordRounds = 12;
 
   constructor() {
     this.users = new Map();
@@ -29,9 +32,21 @@ export class MemStorage implements IStorage {
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
+    const password = await hash(insertUser.password, this.passwordRounds);
+    const user: User = { ...insertUser, password, id };
     this.users.set(id, user);
     return user;
+  }
+
+  async verifyUserCredentials(
+    username: string,
+    password: string,
+  ): Promise<User | undefined> {
+    const user = await this.getUserByUsername(username);
+    if (!user) return undefined;
+
+    const isValid = await compare(password, user.password);
+    return isValid ? user : undefined;
   }
 }
 
